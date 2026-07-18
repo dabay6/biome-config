@@ -1,6 +1,6 @@
 {
   "name": "@hsp-direct-llc/biome-config",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Shared Biome configuration presets for HSP Node/TypeScript/React projects.",
   "keywords": [
     "biome",

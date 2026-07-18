@@ -1,0 +1,64 @@
+{
+  "javascript": {
+    "formatter": {
+      "jsxQuoteStyle": "double"
+    }
+  },
+  "linter": {
+    "rules": {
+      "a11y": {
+        "noStaticElementInteractions": "off",
+        "useButtonType": "error",
+        "useKeyWithClickEvents": "off"
+      },
+      "complexity": {
+        "noUselessFragments": "error"
+      },
+      "correctness": {
+        "noChildrenProp": "error",
+        "noVoidElementsWithChildren": "error",
+        "useExhaustiveDependencies": {
+          "level": "error",
+          "options": {
+            "hooks": [
+              { "closureIndex": 0, "dependenciesIndex": 1, "name": "useCompareCallback" },
+              { "closureIndex": 0, "dependenciesIndex": 1, "name": "useCompareEffect" },
+              { "closureIndex": 1, "dependenciesIndex": 2, "name": "useCompareImperativeHandle" },
+              { "closureIndex": 0, "dependenciesIndex": 1, "name": "useCompareLayoutEffect" },
+              { "closureIndex": 0, "dependenciesIndex": 1, "name": "useCompareMemo" },
+              { "closureIndex": 0, "dependenciesIndex": 1, "name": "useDeepCompareCallback" },
+              { "closureIndex": 0, "dependenciesIndex": 1, "name": "useDeepCompareEffect" },
+              { "closureIndex": 1, "dependenciesIndex": 2, "name": "useDeepCompareImperativeHandle" },
+              { "closureIndex": 0, "dependenciesIndex": 1, "name": "useDeepCompareLayoutEffect" },
+              { "closureIndex": 0, "dependenciesIndex": 1, "name": "useDeepCompareMemo" }
+            ]
+          }
+        },
+        "useHookAtTopLevel": "error",
+        "useJsxKeyInIterable": "error"
+      },
+      "security": {
+        "noBlankTarget": "error",
+        "noDangerouslySetInnerHtml": "error",
+        "noDangerouslySetInnerHtmlWithChildren": "error"
+      },
+      "style": {
+        "noImplicitBoolean": "off",
+        "useFragmentSyntax": "error",
+        "useSelfClosingElements": "off"
+      },
+      "suspicious": {
+        "noArrayIndexKey": "error",
+        "noCommentText": "error",
+        "noConfusingVoidType": "error",
+        "noConsole": {
+          "level": "error",
+          "options": {
+            "allow": ["assert", "dir", "error", "groupCollapsed", "groupEnd", "info", "warn"]
+          }
+        },
+        "noDuplicateJsxProps": "error"
+      }
+    }
+  }
+}

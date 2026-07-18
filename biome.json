@@ -1,0 +1,13 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.4/schema.json",
+  "root": true,
+  "extends": ["./src/base.json"],
+  "files": {
+    "includes": ["src/**/*.json", "scripts/**/*.mjs", "*.json", "*.md", "!package-lock.json"]
+  },
+  "vcs": {
+    "clientKind": "git",
+    "enabled": true,
+    "useIgnoreFile": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "dictionaries": ["hsp-enterprise"],
+  "dictionaryDefinitions": [
+    {
+      "name": "hsp-enterprise",
+      "path": "./.cspell/hsp-enterprise.txt"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# Normalize line endings to LF on checkout for all text files.
+# Required so biome (and other LF-strict tools) don't trip on Windows CI runners.
+* text=auto eol=lf
+
+# Explicit overrides for known binary types (so git doesn't try to diff them as text).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary

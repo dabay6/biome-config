@@ -1,0 +1,52 @@
+{
+  "name": "@hsp-direct-llc/biome-config",
+  "version": "0.0.0",
+  "description": "Shared Biome configuration presets for HSP Node/TypeScript/React projects.",
+  "keywords": [
+    "biome",
+    "biome-config",
+    "formatter",
+    "linter",
+    "hsp",
+    "typescript"
+  ],
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HSP-Direct-LLC/biome-config.git"
+  },
+  "exports": {
+    "./base": "./dist/base.json",
+    "./node": "./dist/node.json",
+    "./react": "./dist/react.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "biome check .",
+    "lint:fix": "biome check . --write",
+    "prepack": "npm run build",
+    "prepare": "husky",
+    "test": "node scripts/build.mjs && biome check ."
+  },
+  "peerDependencies": {
+    "@biomejs/biome": ">=2.5 <3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.4",
+    "@commitlint/cli": "21.2.0",
+    "@commitlint/config-conventional": "21.2.0",
+    "@commitlint/types": "21.2.0",
+    "commitlint-plugin-cspell": "0.9.3",
+    "husky": "9.1.7"
+  }
+}

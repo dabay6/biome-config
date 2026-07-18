@@ -1,0 +1,17 @@
+{
+  "linter": {
+    "rules": {
+      "performance": {
+        "noDelete": "off"
+      },
+      "suspicious": {
+        "noConsole": {
+          "level": "error",
+          "options": {
+            "allow": ["assert", "dir", "error", "info", "log", "warn"]
+          }
+        }
+      }
+    }
+  }
+}

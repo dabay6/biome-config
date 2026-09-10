@@ -3,7 +3,8 @@
     "rules": {
       "correctness": {
         "noUndeclaredVariables": "off",
-        "noUnusedImports": "off"
+        "noUnusedImports": "off",
+        "noUnusedVariables": "off"
       },
       "style": {
         "noImplicitBoolean": "off",

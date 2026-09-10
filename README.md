@@ -36,6 +36,16 @@ it is why `vue` is not simply `react` with the JSX rules swapped out:
 - **`noUnusedImports` is off.** A component imported in `<script setup>` is used
   by the `<template>`, which Biome cannot read, so every such import looks
   unused. Leaving this on would flag correct code in essentially every SFC.
+- **`noUnusedVariables` is off**, for exactly the same reason and it is the
+  easier one to miss. A `const` declared in `<script setup>` purely to be
+  rendered — a computed label, a formatted date, a filtered list — has no
+  reference Biome can see, so it reads as dead code. BrickLog had 24 of these,
+  every one genuinely used by its template.
+
+  ESLint still enforces both rules on `.vue` files, through
+  `eslint-plugin-vue`, which *does* parse the template and can tell a
+  template-used binding from a dead one. Turning them off here removes the
+  false positives without losing the check.
 
 The last two are the reason a `vue` preset has to exist rather than pointing
 Vue projects at `base`: without them, `base` reports false positives on any real

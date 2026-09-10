@@ -41,11 +41,13 @@ const writePreset = (name, config) => {
 const base = readJson('src/base.json');
 const nodeDelta = readJson('src/node.delta.json');
 const reactDelta = readJson('src/react.delta.json');
+const vueDelta = readJson('src/vue.delta.json');
 
 mkdirSync(distDir, { recursive: true });
 
 writePreset('base', base);
 writePreset('node', deepMerge(base, nodeDelta));
 writePreset('react', deepMerge(base, reactDelta));
+writePreset('vue', deepMerge(base, vueDelta));
 
-console.info('biome-config: built dist/{base,node,react}.json');
+console.info('biome-config: built dist/{base,node,react,vue}.json');

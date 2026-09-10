@@ -25,7 +25,8 @@
   "exports": {
     "./base": "./dist/base.json",
     "./node": "./dist/node.json",
-    "./react": "./dist/react.json"
+    "./react": "./dist/react.json",
+    "./vue": "./dist/vue.json"
   },
   "files": [
     "dist"

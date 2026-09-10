@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 /**
  * Compose the shipped, self-contained Biome presets from a single canonical
  * `src/base.json` plus per-variant delta fragments. Consumers extend exactly one
- * generated preset (`extends: ["@hsp-direct-llc/biome-config/react"]`) and get
+ * generated preset (`extends: ["@dabay6/biome-config/react"]`) and get
  * the full config — Biome does not resolve a nested `extends` inside an extended
  * file, so each preset must be complete on its own.
  */
@@ -41,11 +41,13 @@ const writePreset = (name, config) => {
 const base = readJson('src/base.json');
 const nodeDelta = readJson('src/node.delta.json');
 const reactDelta = readJson('src/react.delta.json');
+const vueDelta = readJson('src/vue.delta.json');
 
 mkdirSync(distDir, { recursive: true });
 
 writePreset('base', base);
 writePreset('node', deepMerge(base, nodeDelta));
 writePreset('react', deepMerge(base, reactDelta));
+writePreset('vue', deepMerge(base, vueDelta));
 
-console.info('biome-config: built dist/{base,node,react}.json');
+console.info('biome-config: built dist/{base,node,react,vue}.json');

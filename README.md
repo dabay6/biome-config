@@ -1,10 +1,10 @@
-# @hsp-direct-llc/biome-config
+# @dabay6/biome-config
 
-Shared [Biome](https://biomejs.dev) configuration presets for HSP Node,
+Shared [Biome](https://biomejs.dev) configuration presets for dabay6 Node,
 TypeScript, and React projects. The companion to
-[`@hsp-direct-llc/eslint-config`](https://github.com/HSP-Direct-LLC/eslint-config):
+[`@dabay6/eslint-config`](https://github.com/dabay6/eslint-config):
 Biome owns formatting plus the formatter-adjacent lint rules; ESLint owns the
-type-aware rules and the HSP custom type-hygiene rules.
+type-aware rules and the dabay6 custom type-hygiene rules.
 
 ## Presets
 
@@ -21,12 +21,12 @@ don't drift across repos (the problem this package exists to solve).
 ## Install
 
 ```sh
-npm install --save-dev @hsp-direct-llc/biome-config @biomejs/biome
+npm install --save-dev @dabay6/biome-config @biomejs/biome
 ```
 
 The package is published to GitHub Packages. Ensure your `.npmrc` maps the
-`@hsp-direct-llc` scope to `https://npm.pkg.github.com` (same setup as
-`@hsp-direct-llc/eslint-config`).
+`@dabay6` scope to `https://npm.pkg.github.com` (same setup as
+`@dabay6/eslint-config`).
 
 ## Usage
 
@@ -37,7 +37,7 @@ resolves it from `node_modules`:
 ```jsonc
 {
   "$schema": "https://biomejs.dev/schemas/2.5.4/schema.json",
-  "extends": ["@hsp-direct-llc/biome-config/react"],
+  "extends": ["@dabay6/biome-config/react"],
   "files": {
     "includes": ["src/**/*.ts", "src/**/*.tsx"]
   }
@@ -54,7 +54,7 @@ Later keys win, so override inline after the `extends`:
 
 ```jsonc
 {
-  "extends": ["@hsp-direct-llc/biome-config/node"],
+  "extends": ["@dabay6/biome-config/node"],
   "linter": {
     "rules": {
       "suspicious": {
@@ -72,7 +72,7 @@ path-specific). Add them locally — e.g. relaxing rules in tests:
 
 ```jsonc
 {
-  "extends": ["@hsp-direct-llc/biome-config/base"],
+  "extends": ["@dabay6/biome-config/base"],
   "overrides": [
     {
       "includes": ["**/__tests__/**"],
@@ -96,7 +96,7 @@ the root with `"extends": "//"`:
 
 ```jsonc
 // <repo-root>/biome.json
-{ "root": true, "extends": ["@hsp-direct-llc/biome-config/react"] }
+{ "root": true, "extends": ["@dabay6/biome-config/react"] }
 
 // packages/<pkg>/biome.json
 { "root": false, "extends": "//", "formatter": { "includes": ["!dist/**/*"] } }

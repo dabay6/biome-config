@@ -1,13 +1,13 @@
 {
-  "name": "@hsp-direct-llc/biome-config",
+  "name": "@dabay6/biome-config",
   "version": "1.0.0",
-  "description": "Shared Biome configuration presets for HSP Node/TypeScript/React projects.",
+  "description": "Shared Biome configuration presets for dabay6 Node/TypeScript/React projects.",
   "keywords": [
     "biome",
     "biome-config",
     "formatter",
     "linter",
-    "hsp",
+    "dabay6",
     "typescript"
   ],
   "type": "module",
@@ -20,7 +20,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HSP-Direct-LLC/biome-config.git"
+    "url": "git+https://github.com/dabay6/biome-config.git"
   },
   "exports": {
     "./base": "./dist/base.json",

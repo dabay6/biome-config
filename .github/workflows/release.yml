@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: 22
           registry-url: https://npm.pkg.github.com
-          scope: '@hsp-direct-llc'
+          scope: '@dabay6'
       - run: npm ci
       - run: npm run build
       - run: npm publish

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/dabay6/biome-config/compare/biome-config-v1.1.0...biome-config-v1.1.1) (2026-09-10)
+
+
+### Bug Fixes
+
+* turn off noUnusedVariables for Vue, as noUnusedImports already is ([b79f1e7](https://github.com/dabay6/biome-config/commit/b79f1e79ad7f2fbd108eba96cf894f80e69ea560))
+* turn off noUnusedVariables for Vue, as noUnusedImports already is ([15c2939](https://github.com/dabay6/biome-config/commit/15c2939cc651c00ba5e36189e8d742fd1a433d51))
+
 ## [1.1.0](https://github.com/dabay6/biome-config/compare/biome-config-v1.0.0...biome-config-v1.1.0) (2026-09-10)
 
 

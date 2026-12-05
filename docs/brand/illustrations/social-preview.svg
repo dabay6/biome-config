@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <rect width="1280" height="640" fill="#F3ECDD"/>
+  <g transform="translate(-145.3 -48.8) scale(0.62)">
+    <path d="M 474 240 H 526 A 14 14 0 0 1 540 254 V 254 A 14 14 0 0 1 526 268 H 474 A 14 14 0 0 1 460 254 V 254 A 14 14 0 0 1 474 240 Z" transform="translate(640 640) scale(1.2) translate(-500 -525)" fill="#1F2421"/>
+    <path d="M 370 300 C 370 274 394 268 420 268 L 580 268 C 606 268 630 274 630 300 L 640 316 L 360 316 Z" transform="translate(640 640) scale(1.2) translate(-500 -525)" fill="#1F2421"/>
+    <path d="M 381 316 H 619 A 6 6 0 0 1 625 322 V 334 A 6 6 0 0 1 619 340 H 381 A 6 6 0 0 1 375 334 V 322 A 6 6 0 0 1 381 316 Z" transform="translate(640 640) scale(1.2) translate(-500 -525)" fill="#EADFCB"/>
+    <path d="M 390 340 L 610 340 C 660 340 730 400 730 490 C 730 630 720 740 680 770 C 645 795 590 800 500 800 C 410 800 355 795 320 770 C 280 740 270 630 270 490 C 270 400 340 340 390 340 Z" transform="translate(640 640) scale(1.2) translate(-500 -525)" fill="#EADFCB"/>
+    <path d="M 277.87 656 C 367.87 642 420 638 500 638 C 580 638 632.13 642 722.13 656 C 714.96 712.7 702.03 753.48 680 770 C 645 795 590 800 500 800 C 410 800 355 795 320 770 C 297.97 753.48 285.04 712.7 277.87 656 Z" transform="translate(640 640) scale(1.2) translate(-500 -525)" fill="#2F4A3A"/>
+    <path d="M 640 710 C 648 732 654 756 648 786 C 632 786 632 732 640 710 Z" transform="translate(640 640) scale(1.2) translate(-500 -525) translate(500 646) scale(1.15) translate(-640 -790)" fill="#7A9A5B"/>
+    <path d="M 602 724 C 622 738 636 758 638 788 C 620 786 600 758 602 724 Z" transform="translate(640 640) scale(1.2) translate(-500 -525) translate(500 646) scale(1.15) translate(-640 -790)" fill="#7A9A5B"/>
+    <path d="M 678 724 C 680 758 660 786 642 788 C 644 758 658 738 678 724 Z" transform="translate(640 640) scale(1.2) translate(-500 -525) translate(500 646) scale(1.15) translate(-640 -790)" fill="#7A9A5B"/>
+    <path d="M 570 754 C 600 760 622 774 628 792 C 608 795 582 784 570 754 Z" transform="translate(640 640) scale(1.2) translate(-500 -525) translate(500 646) scale(1.15) translate(-640 -790)" fill="#7A9A5B"/>
+    <path d="M 710 754 C 698 784 672 795 652 792 C 658 774 680 760 710 754 Z" transform="translate(640 640) scale(1.2) translate(-500 -525) translate(500 646) scale(1.15) translate(-640 -790)" fill="#7A9A5B"/>
+    <path d="M 640 740 C 654 760 654 778 640 792 C 626 778 626 760 640 740 Z" transform="translate(640 640) scale(1.2) translate(-500 -525) translate(500 646) scale(1.15) translate(-640 -790)" fill="#7A9A5B"/>
+    <path d="M 376 722 A 34 20 0 1 0 444 722 A 34 20 0 1 0 376 722 Z" transform="translate(640 640) scale(1.2) translate(-500 -525) rotate(-6 410 722)" fill="#B5603C"/>
+    <path d="M 564 726 A 28 18 0 1 0 620 726 A 28 18 0 1 0 564 726 Z" transform="translate(640 640) scale(1.2) translate(-500 -525) rotate(8 592 726)" fill="#F3ECDD"/>
+    <path d="M 390 340 L 610 340 C 660 340 730 400 730 490 C 730 630 720 740 680 770 C 645 795 590 800 500 800 C 410 800 355 795 320 770 C 280 740 270 630 270 490 C 270 400 340 340 390 340 Z" transform="translate(640 640) scale(1.2) translate(-500 -525)" stroke-width="20" stroke-linejoin="round" stroke="#1F2421" fill="none"/>
+    <path d="M 381 316 H 619 A 6 6 0 0 1 625 322 V 334 A 6 6 0 0 1 619 340 H 381 A 6 6 0 0 1 375 334 V 322 A 6 6 0 0 1 381 316 Z" transform="translate(640 640) scale(1.2) translate(-500 -525)" stroke-width="16" stroke="#1F2421" fill="none"/>
+    <path d="M 362 402 C 379 386 398 378 420 374" transform="translate(640 640) scale(1.2) translate(-500 -525)" stroke-width="12" stroke-linecap="round" stroke="#FFFFFF" fill="none"/>
+    <path d="M 326 452 C 314 506 314 570 323 620" transform="translate(640 640) scale(1.2) translate(-500 -525)" stroke-width="14" stroke-linecap="round" stroke="#FFFFFF" fill="none"/>
+  </g>
+  <text x="560" y="340" font-family='"Segoe UI", "Helvetica Neue", Arial, sans-serif' font-size="56" font-weight="600" fill="#1F2421">@dabay6/biome-config</text>
+</svg>

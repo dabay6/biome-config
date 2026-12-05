@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo/terrarium-mark-dark.svg">
+    <img src="docs/brand/logo/terrarium-mark-light.svg" alt="The @dabay6/biome-config terrarium" width="160">
+  </picture>
+</p>
+
 # @dabay6/biome-config
 
 Shared [Biome](https://biomejs.dev) configuration presets for dabay6 Node,

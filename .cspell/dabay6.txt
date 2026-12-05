@@ -4,6 +4,7 @@ bricklog
 BrickLog
 commitlint
 config
+currentcolor
 dabay
 dabay6
 dedup

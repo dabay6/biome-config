@@ -130,8 +130,9 @@ opens a release pull request, and when that merges, tags it `biome-config-v<vers
   tool that tracks this repository's work items), and its work-items rule
   (`.claude/rules/yak/work-items.md`) says a dated spec is never rewritten after approval. This requirement sets that
   rule aside for the one sentence: it is reworded to keep its meaning without the name, and nothing
-  else in it changes. (The owner allowed this kind of edit to dated documents in eslint-config;
-  applying it here is the session's call, put to the owner for this spec.) Public third-party
+  else in it changes. (The owner's decision. If yakshaver refuses
+  the edit, the builder says so and the sentence stays as it is; that fallback is the session's
+  call.) Public third-party
   projects (Biome, ESLint, Vue and so on) aren't private.
 
 ### Pre-merge scan
@@ -217,8 +218,8 @@ step before CI can publish.
 - **Let CI's publish fail on the first release instead of adding `NPM_PUBLISH`.** Rejected: a red
   run would be the expected outcome of the launch, easy to mistake for a real problem.
 - **Leave the docs-site spec unchanged under NAME-1.** It keeps the dated-spec rule whole, but
-  leaves a private project name in a tracked file of a public repository, which NAME-1 exists to
-  prevent. Put to the owner.
+  leaves a private project name in a tracked file of a public repository. Rejected by the owner,
+  unless yakshaver refuses the edit.
 - **Launch at the same moment as eslint-config.** Not possible: eslint-config's CI needs
   biome-config on npm first, so biome-config goes first.
 
@@ -244,8 +245,10 @@ step before CI can publish.
   runs this repository's workflows only on `pull_request`, which `release.yml` doesn't listen to. A GitHub environment limited to `main` is
   the hardening if collaborators are ever added.
 - **Commits GitHub serves by SHA but no ref reaches** (left behind by a force-push or a deleted
-  branch) aren't in the mirror, so SCAN-1 can't see them. Accepted (the session's call, put to the
-  owner): the owner knows of nothing sensitive and of no force-push made to remove a secret.
+  branch) aren't in the mirror, so SCAN-1 can't see them. Checked on 2026-12-05: GitHub's activity
+  log for the repository shows no deleted branches and one force-push, release-please's own on its
+  release branch, which replaced only a version-bump commit (manifest, CHANGELOG, `package.json`,
+  `package-lock.json`). Nothing more is needed.
 - **Actions artifacts aren't scanned.** The only uploaded artifact is the built docs site from
   `pages.yml`, which is public anyway. Accepted.
 - **Something private goes public with the history.** The owner accepts the known names in history.

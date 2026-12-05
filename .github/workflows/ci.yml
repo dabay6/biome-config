@@ -82,10 +82,27 @@ jobs:
             echo "Not a pull_request event; skipping commit-range lint."
           fi
 
+  # The documentation site is a package of its own (site/package.json). Its
+  # build fails on a link to a page that doesn't exist, and on a brand image
+  # missing from docs/brand/.
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.x
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        working-directory: site
+      - run: npm run docs:build
+        working-directory: site
+
   # Single stable check name to require in branch protection: passes only when
   # every matrixed check above succeeded.
   ci:
-    needs: [build, lint, test, commitlint]
+    needs: [build, lint, test, commitlint, site]
     if: always()
     runs-on: ubuntu-latest
     steps:

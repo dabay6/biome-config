@@ -1,0 +1,46 @@
+name: pages
+
+# Deploys the documentation site from main (CI-2): on every push to main, and by
+# hand to redeploy (for example the first deploy once GitHub Pages is enabled).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Only what a Pages deploy needs (CI-2).
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time, and never cut one off partway through (CI-2).
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Only from main, and only once the repository is public (CI-3): while it is
+    # private the job is skipped, not failed.
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.x
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        working-directory: site
+      - run: npm run docs:build
+        working-directory: site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/.vitepress/dist
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,4 +1,7 @@
 node_modules/
 dist/
+# The documentation site's cache, and the brand images its build copies from docs/brand/.
+site/.vitepress/cache/
+site/public/brand/
 *.log
 .DS_Store

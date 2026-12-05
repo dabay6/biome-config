@@ -1,0 +1,14 @@
+{
+  "name": "@dabay6/biome-config-site",
+  "private": true,
+  "description": "The documentation site for @dabay6/biome-config.",
+  "type": "module",
+  "scripts": {
+    "docs:build": "node scripts/copy-brand.mjs && vitepress build",
+    "docs:dev": "node scripts/copy-brand.mjs && vitepress dev",
+    "docs:preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4"
+  }
+}

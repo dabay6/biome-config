@@ -12,6 +12,8 @@ dogfood
 formatter
 kebab
 linter
+matrixed
+mktemp
 monorepo
 oxlintrc
 Pinia
@@ -21,5 +23,6 @@ presets
 tseslint
 tsx
 vite
+vitepress
 vitest
 webawesome

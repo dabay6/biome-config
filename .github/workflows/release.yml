@@ -7,7 +7,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  packages: write
 
 jobs:
   release-please:
@@ -23,20 +22,22 @@ jobs:
 
   publish:
     needs: release-please
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    # Publishes to npmjs through trusted publishing, so no npm token is stored. It also waits for the
+    # NPM_PUBLISH repository variable (Settings, Secrets and variables, Actions, Variables), which
+    # stays off until npm has a trusted publisher for the package. See docs/go-public-checklist.md.
+    if: ${{ needs.release-please.outputs.release_created == 'true' && vars.NPM_PUBLISH == 'true' }}
     runs-on: ubuntu-latest
     permissions:
-      packages: write
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          registry-url: https://npm.pkg.github.com
-          scope: '@dabay6'
+          cache: npm
+      # Trusted publishing needs npm 11.5.1 or later; Node 22 bundles npm 10.
+      - run: npm install -g npm@11
       - run: npm ci
-      - run: npm run build
+      # `prepack` builds dist. Provenance comes with trusted publishing from a public repository.
       - run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

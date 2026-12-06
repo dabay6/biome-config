@@ -1,7 +1,5 @@
 biome
 biomejs
-bricklog
-BrickLog
 commitlint
 config
 currentcolor
@@ -15,11 +13,13 @@ linter
 matrixed
 mktemp
 monorepo
+npmjs
 oxlintrc
 Pinia
 pinia
 Preact
 presets
+Remel
 tseslint
 tsx
 vite

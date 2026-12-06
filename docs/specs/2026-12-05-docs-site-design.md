@@ -148,8 +148,8 @@ repository is public, which `2026-12-05-go-public-npm` does.
   to, as the checklist the reviewer works through.
 - **GUIDE-2** The text is reviewed as it moves, not copied blindly. Known fix: the presets table says
   `base` is "the foundation for the other two" when three presets build on it; it becomes "the other
-  three" or names them. Second known fix: the vue section's "BrickLog had 24 of these" names one of
-  the owner's projects, which a public reader does not know; it becomes "one Vue project had 24 of
+  three" or names them. Second known fix: the vue section's count of 24 came from one of the owner's projects, which a
+  public reader does not know; it becomes "one Vue project had 24 of
   these" (the session's call). Third: the presets table's "See the caveats below" becomes a link to
   the vue page. Fourth: the note that the presets "target the Biome schema version in
   `peerDependencies`" is corrected, since `peerDependencies` holds a range (`>=2.5 <3`): the presets'

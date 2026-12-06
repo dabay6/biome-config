@@ -1,7 +1,5 @@
 biome
 biomejs
-bricklog
-BrickLog
 commitlint
 config
 currentcolor

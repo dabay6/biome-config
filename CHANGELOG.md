@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/dabay6/biome-config/compare/biome-config-v1.1.1...biome-config-v1.2.0) (2026-12-06)
+
+
+### Features
+
+* publish to npm and prepare to go public ([627680f](https://github.com/dabay6/biome-config/commit/627680fc94085c80015c7706ec032deb5d8a09dd))
+* publish to npm through trusted publishing ([e0ebbac](https://github.com/dabay6/biome-config/commit/e0ebbac73c629572b3a796bb38e53ac89a565835))
+
 ## [1.1.1](https://github.com/dabay6/biome-config/compare/biome-config-v1.1.0...biome-config-v1.1.1) (2026-09-10)
 
 

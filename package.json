@@ -11,17 +11,20 @@
     "typescript"
   ],
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22.18.0"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dabay6/biome-config.git"
   },
+  "homepage": "https://dabay6.github.io/biome-config/",
+  "bugs": "https://github.com/dabay6/biome-config/issues",
   "exports": {
     "./base": "./dist/base.json",
     "./node": "./dist/node.json",

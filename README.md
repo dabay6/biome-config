@@ -57,3 +57,8 @@ scripts/check-docs.mjs  ← checks the documentation site against the presets
 - The documentation site is its own package in `site/`. Run `npm ci` there
   once, then `npm run docs:dev` there for a live preview, or `npm run docs:build`
   and `npm run docs:preview` for the built site.
+
+## License
+
+The code is [MIT](LICENSE). The images in `docs/brand/` are not covered by it:
+see [`docs/brand/NOTICE.md`](docs/brand/NOTICE.md).

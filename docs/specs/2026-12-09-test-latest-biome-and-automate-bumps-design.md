@@ -56,8 +56,8 @@ each bump.
 
 **Non-goals:**
 
-- Moving the presets from `recommended` to its replacement, `preset`. Biome 2.5 does not know
-  `preset`, so it waits for Biome 3.
+- Moving the presets from `recommended` to its replacement, `preset`. The owner put it off until
+  Biome 3, which removes `recommended`.
 - Merging bump pull requests automatically. The owner decides that once a few have gone through.
 - Fixing a renamed rule automatically, or listing the rules a new Biome turns on. The fix is by hand;
   Renovate's pull request links to Biome's release notes.
@@ -103,11 +103,12 @@ each bump.
   about the configuration, because the file being checked is meant to draw none.
 - **NOTICE-2** Accepted notices are a list in `scripts/check-presets.mjs`, each entry a piece of the
   notice's text and why it is accepted. It starts with one: the deprecation of `recommended`
-  ("The use of the recommended field has been deprecated"), which waits for Biome 3. An entry that
+  ("The use of the recommended field has been deprecated"), put off until Biome 3. An entry that
   matches nothing is fine, since Biome 2.5 does not print that notice.
 - **NOTICE-3** A test shows that an unaccepted notice fails the check, using one the pin really prints:
   a preset whose `$schema` names another Biome version (probed on 2.6.10: a `deserialize` notice, exit
-  0). Because it runs on every bump, it also fails if Biome's headings change and the check can no
+  0). The test adds that `$schema` to the built preset, since the build leaves it out (SCHEMA-2).
+  Because it runs on every bump, it also fails if Biome's headings change and the check can no
   longer see notices.
 
 ### Schema references

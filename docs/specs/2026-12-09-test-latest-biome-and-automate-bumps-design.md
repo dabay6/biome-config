@@ -173,7 +173,9 @@ each bump.
   grouped update, such as `fix(deps): update biome to v2.7.0`), so no word needs adding to `.cspell/dabay6.txt`.
 
 **Owner's step, once, after merging:** install the Renovate GitHub app on this repository. The
-configuration does nothing until then.
+configuration does nothing until then. Check too that the `NPM_PUBLISH` variable is `true` for this
+repository: `.github/workflows/release.yml` publishes to npm only then, and a bump nobody can install
+helps no one.
 
 ## Alternatives considered
 
@@ -196,10 +198,11 @@ configuration does nothing until then.
 
 ## Risks
 
-- **The cap binds only where npm enforces it.** A project still on 1.2.0 keeps that version's open
-  range. A package manager may only warn about a peer dependency, as npm itself does when a project
-  that already has this package upgrades Biome (probed). *Session's call:* accepted, since the warning
-  still names this package.
+- **The cap can be stepped over for a moment.** When a project that has this package upgrades Biome
+  past the cap by name, npm only warns, but its next `npm ci`, or install without a lock file, is
+  refused, and `npm update` stays inside the range (all probed with npm 10.9.3). So a project whose
+  CI runs `npm ci` cannot stay past the cap. A project still on 1.2.0 keeps that version's open range,
+  and a package manager other than npm may only warn. *Session's call:* accepted.
 - **The owner becomes the gate.** Projects cannot move to a new minor until a bump is merged and
   released. Accepted by the owner.
 - **A rule that only a newer Biome knows cannot enter the presets** without raising the floor, so
@@ -210,6 +213,9 @@ configuration does nothing until then.
 - **The docs run ahead of the package for a while.** The site deploys when a bump is merged, but the
   package publishes when the release pull request is. In between, the docs state a cap one minor too
   high. *Session's call:* accepted, since it ends when the owner merges the release.
+- **Biome renames or deprecates a rule without saying so.** The check sees only what Biome prints. A
+  rule Biome no longer knows is an error (probed: "Found an unknown key"), and it did print a notice
+  for `recommended`; that it does so for every deprecated or renamed rule is assumed.
 - **Biome changes how it prints diagnostics,** and notices go unseen. NOTICE-3 fails when that
   happens.
 - **Renovate does not behave as expected.** How it raises `>=2.5 <2.7` to `>=2.5 <2.8`, and leaves it

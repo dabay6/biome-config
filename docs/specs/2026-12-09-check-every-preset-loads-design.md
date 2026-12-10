@@ -1,5 +1,7 @@
 # Check that every preset loads in Biome, not only base
 
+<!-- cspell:words Filenaming -->
+
 **Status:** draft.
 
 **Work item:** `2026-12-09-check-every-preset-loads`; no issue.

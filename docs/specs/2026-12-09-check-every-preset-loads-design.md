@@ -64,9 +64,10 @@ source file to fix.
   a lint or format error, Biome's printed message shows that, so it is not mistaken for a
   configuration error.
 - **LOAD-4** When a built preset fails, the check then loads its sources the same way, each on its own:
-  `src/base.json`, and `src/<name>.delta.json` when it exists. Their output is printed after the
-  preset's, labelled as the sources loaded on their own, because it points at the line in the file to
-  edit (probed with Biome 2.5.4: a delta with a misspelled rule exits 1 with "Found an unknown key" at
+  `src/base.json`, and `src/<name>.delta.json` when it exists. Each source is loaded at most once per
+  run, however many failing presets share it, and only a source that fails has its output printed,
+  once, after the presets' output and labelled as loaded on its own, because it points at the line in
+  the file to edit (probed with Biome 2.5.4: a delta with a misspelled rule exits 1 with "Found an unknown key" at
   the delta's own file and line). A source load never decides the verdict: a delta is only part of a
   configuration and may rightly fail alone, for example a rule's `options` without the `level` that
   `src/base.json` supplies (probed: "The key `level` is missing"). *Session's call.*

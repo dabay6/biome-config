@@ -69,6 +69,18 @@ test('passes, printing one line, when every preset loads', () => {
   assert.equal(result.stderr, '');
 });
 
+test('builds presets that name no schema', () => {
+  const copy = copyRepo();
+
+  assert.equal(run(copy, 'scripts/build.mjs').status, 0);
+
+  for (const name of ['base', 'node', 'react', 'vue']) {
+    const preset = JSON.parse(readFileSync(path.join(copy, `dist/${name}.json`), 'utf-8'));
+
+    assert.ok(!('$schema' in preset), `dist/${name}.json has no $schema`);
+  }
+});
+
 test('fails on a misspelled rule in a delta, pointing at the delta', () => {
   const copy = copyRepo();
 

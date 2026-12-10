@@ -38,7 +38,8 @@ const writePreset = (name, config) => {
   writeFileSync(path.join(distDir, `${name}.json`), `${JSON.stringify(config, null, 2)}\n`);
 };
 
-const base = readJson('src/base.json');
+/** The base preset without `$schema`, a path that means nothing in a consumer's project (SCHEMA-2). */
+const { $schema: _editorSchema, ...base } = readJson('src/base.json');
 const nodeDelta = readJson('src/node.delta.json');
 const reactDelta = readJson('src/react.delta.json');
 const vueDelta = readJson('src/vue.delta.json');

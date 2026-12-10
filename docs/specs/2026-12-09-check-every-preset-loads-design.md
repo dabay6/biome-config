@@ -4,6 +4,10 @@
 
 **Work item:** `2026-12-09-check-every-preset-loads`; no issue.
 
+Terms used below: *the owner* is the repository's maintainer; *Session's call* marks a choice made by
+the session that wrote this spec rather than by the owner; *probed* means tried by hand with Biome
+2.5.4, the pinned version, while this spec was written.
+
 ## Intent
 
 The package ships four Biome presets, `dist/base.json`, `dist/node.json`, `dist/react.json` and
@@ -54,17 +58,26 @@ source file to fix.
 
 - **LOAD-1** The check has Biome load, one at a time, the file each `package.json` `exports` entry
   points at (today `dist/base.json`, `dist/node.json`, `dist/react.json` and `dist/vue.json`). These
-  loads alone decide whether the check passes.
+  loads alone decide whether the check passes. An entry's preset name is its key without the leading
+  `./` (`./react` is `react`). Every export is a preset today; if one that is not is ever added, it is
+  left out through a `NON_PRESET_EXPORTS` list kept like the one in `scripts/check-docs.mjs` (empty
+  today). *Session's call:* a second short list rather than a shared module, for one empty list.
 - **LOAD-2** Each load runs `biome check --config-path <file> <fixture>` against one committed fixture
-  file, using the repo's own Biome from `node_modules`, and a load passes only when Biome exits 0.
-- **LOAD-3** The fixture is a committed file outside `dist/` that every preset checks cleanly, today
-  one line, `export const probe = 1;` (probed: exit 0 under all four built presets, inside the repo
-  and outside it). Its name or a comment says what it is for and that it must stay clean under every
-  preset. A clean fixture is what lets a non-zero exit mean a real problem; if the fixture ever draws
+  file, and a load passes only when Biome exits 0. Biome is the repo's own, run as
+  `node node_modules/@biomejs/biome/bin/biome` (Node's own executable, `process.execPath`, with
+  Biome's JavaScript entry point), which needs no shell on any platform (probed: it runs, and exits 1
+  on a bad configuration).
+- **LOAD-3** The fixture is a committed TypeScript file outside `dist/` that every preset checks
+  cleanly, today one line, `export const probe = 1;` (probed: exit 0 under all four built presets,
+  with the file both in this repository and in an unrelated folder). Its file name is kebab-case, as
+  `src/base.json`'s `useFilenamingConvention` requires. Its name or a comment says what it is for and
+  that it must stay clean under every preset. The repo's own `biome check .` does not include it: the
+  repo's `biome.json` lints only `src/**/*.json`, `scripts/**/*.mjs` and root `*.json` and `*.md`. A clean fixture is what lets a non-zero exit mean a real problem; if the fixture ever draws
   a lint or format error, Biome's printed message shows that, so it is not mistaken for a
   configuration error.
 - **LOAD-4** When a built preset fails, the check then loads its sources the same way, each on its own:
-  `src/base.json`, and `src/<name>.delta.json` when it exists. Each source is loaded at most once per
+  `src/base.json`, and `src/<name>.delta.json` when that file exists, `<name>` being the preset name
+  from LOAD-1 (the base preset has no delta). Each source is loaded at most once per
   run, however many failing presets share it, and only a source that fails has its output printed,
   once, after the presets' output and labelled as loaded on its own, because it points at the line in
   the file to edit (probed with Biome 2.5.4: a delta with a misspelled rule exits 1 with "Found an unknown key" at
@@ -72,13 +85,15 @@ source file to fix.
   configuration and may rightly fail alone, for example a rule's `options` without the `level` that
   `src/base.json` supplies (probed: "The key `level` is missing"). *Session's call.*
 - **LOAD-5** An `exports` entry whose file does not exist is a problem reported like the others, not a
-  crash.
+  crash. So is Biome failing to start (for example `node_modules` missing): the problem names the
+  error, and the check exits non-zero.
 
 ### What the failure says
 
-- **REPORT-1** The check loads every file before it reports, then prints each problem on its own
-  `biome-config:` line, as `scripts/check-docs.mjs` does, followed by Biome's full output for that
-  file, and exits non-zero. Biome's output names the error, the file and the line, and lists the valid
+- **REPORT-1** The check loads every file before it reports. Each failing preset, and each failing
+  source, is one problem: the check prints it on its own `biome-config:` line naming the file, as
+  `scripts/check-docs.mjs` does, followed by Biome's full output for that file (both stdout and
+  stderr; Biome writes configuration errors to stderr), and exits non-zero. Biome's output names the error, the file and the line, and lists the valid
   keys for an unknown key.
 - **REPORT-2** On a run with no problem, the check prints only one `biome-config:` line saying every
   preset loads, and none of Biome's output. *Session's call.*
@@ -132,7 +147,8 @@ source file to fix.
   and never decides the verdict (LOAD-4).
 - **`dist/` is stale or missing** when the script runs outside `npm test`. `npm test` builds first
   (RUN-1); a missing preset file is reported (LOAD-5).
-- **Running time.** Eight Biome runs on a one-line file take a few milliseconds each.
+- **Running time.** A passing run makes four Biome runs on a one-line file, a failing one at most nine;
+  each takes a few milliseconds.
 
 ## Left to the builder
 

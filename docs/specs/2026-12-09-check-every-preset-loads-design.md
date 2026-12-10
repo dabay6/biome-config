@@ -47,8 +47,8 @@ source file to fix.
 
 **Anti-goals,** failures even if it technically works:
 
-- A preset reported as broken when its configuration is fine, for example because Biome found a lint
-  or format problem in the test file.
+- A preset declared to have a configuration error when it has none, for example because Biome found
+  a lint or format problem in the test file (REPORT-1 words each problem so it never claims that).
 - A check that passes because Biome skipped the test file or never loaded the preset.
 - Noise on a passing run: Biome's output, including the deprecation note, printed when nothing failed.
 
@@ -65,8 +65,10 @@ source file to fix.
 - **LOAD-2** Each load runs `biome check --config-path <file> <fixture>` against one committed fixture
   file, and a load passes only when Biome exits 0. Biome is the repo's own, run as
   `node node_modules/@biomejs/biome/bin/biome` (Node's own executable, `process.execPath`, with
-  Biome's JavaScript entry point), which needs no shell on any platform (probed: it runs, and exits 1
-  on a bad configuration).
+  Biome's JavaScript entry point), so the script itself needs no shell on any platform (probed: it
+  runs, and exits 1 on a bad configuration; the launcher's own `ldd --version` probe on Linux is
+  Biome's concern). The child's environment drops `BIOME_BINARY`, which the launcher would otherwise
+  use in place of the pinned Biome.
 - **LOAD-3** The fixture is a committed TypeScript file outside `dist/` that every preset checks
   cleanly, today one line, `export const probe = 1;` (probed: exit 0 under all four built presets,
   with the file both in this repository and in an unrelated folder). Its file name is kebab-case, as
@@ -86,15 +88,18 @@ source file to fix.
   configuration and may rightly fail alone, for example a rule's `options` without the `level` that
   `src/base.json` supplies (probed: "The key `level` is missing"). *Session's call.*
 - **LOAD-5** An `exports` entry whose file does not exist is a problem reported like the others, not a
-  crash, and its sources are not loaded. Before any load, the check confirms Biome's entry point
-  exists; when it does not (for example `node_modules` missing), or Biome cannot be started at all,
-  the check reports that one problem, loads nothing, and exits non-zero, so a missing Biome is never
-  reported as every preset broken.
+  crash, and its sources are not loaded. Before any load, the check runs Biome once with `--version`;
+  when that does not exit 0 (for example `node_modules`, or Biome's platform binary, missing), or
+  Biome cannot be started at all, the check reports that one problem with Biome's output, loads
+  nothing, and exits non-zero, so a missing or unusable Biome is never reported as every preset
+  failing.
 
 ### What the failure says
 
 - **REPORT-1** The check loads every file before it reports. Each failing preset, and each failing
-  source, is one problem: the check prints it on its own `biome-config:` line naming the file, as
+  source, is one problem: the check prints it on its own `biome-config:` line naming the file and
+  saying Biome did not pass with it, never that its configuration is broken, since the cause (a
+  configuration error, or a fixture that stopped being clean) is in Biome's output. As
   `scripts/check-docs.mjs` does, followed by Biome's full output for that file (stdout, then stderr;
   Biome writes configuration errors to stderr), and exits non-zero. Biome's output names the error, the file and the line, and lists the valid
   keys for an unknown key.
@@ -122,8 +127,9 @@ source file to fix.
   fail on its own (a rule's `options` without its `level`), so a preset that ships fine would be
   reported broken, and its real load skipped.
 - **Load each built preset through `extends` from a wrapper `biome.json`,** the way a consumer does.
-  Probed: Biome then reports the error's line against the wrapper file, not the preset, which is
-  misleading.
+  Probed: Biome reports the same error either way, but through a wrapper it gives the error's line
+  against the wrapper file, not the preset, and it needs one more file per run. Loading the preset
+  directly with `--config-path` reads the same file with the same rules.
 - **Find the bad key in the source by parsing Biome's message.** Works for an unknown key only, and
   ties the check to Biome's wording. Loading the source directly gets the right location for every
   kind of configuration error with no parsing.
@@ -141,8 +147,10 @@ source file to fix.
 
 ## Risks
 
-- **The fixture stops being clean,** say a later preset adds a rule it breaks. Every preset then
-  fails, with Biome's lint or format message for the fixture, which says plainly what to fix (LOAD-3).
+- **The fixture stops being clean,** say a later preset adds a rule it breaks. Every preset that has
+  the rule then fails, each problem worded as Biome not passing (REPORT-1), with Biome's lint or
+  format message for the fixture, which says plainly what to fix (LOAD-3). *Session's call:* no
+  separate check of the fixture, since only a preset's own rules can say whether it is clean.
 - **Biome skips the fixture,** and exits non-zero with "no files were processed", making every preset
   look broken. The fixture is committed and `src/base.json` sets no `files` or `vcs` filters, so it is
   processed; if a preset ever ignores it, the failure says so. The check never passes
@@ -152,8 +160,9 @@ source file to fix.
   and never decides the verdict (LOAD-4).
 - **`dist/` is stale or missing** when the script runs outside `npm test`. `npm test` builds first
   (RUN-1); a missing preset file is reported (LOAD-5).
-- **Running time.** A passing run makes four Biome runs on a one-line file, a failing one at most eight (four presets, `src/base.json` and three deltas);
-  each takes a few milliseconds.
+- **Running time.** A passing run makes five Biome runs on a one-line file (the `--version` check and
+  four presets), a failing one at most nine (adding `src/base.json` and three deltas); probed, one
+  load takes about 60 ms.
 
 ## Left to the builder
 

@@ -166,6 +166,11 @@ source file to fix.
   and never decides the verdict (LOAD-4).
 - **`dist/` is stale or missing** when the script runs outside `npm test`. `npm test` builds first
   (RUN-1); a missing preset file is reported (LOAD-5).
+- **Biome's binary is killed by a signal mid-run.** Biome's npm launcher then sets its exit code from
+  the child's status, which is null after a signal, so it exits 0 and that load passes without being
+  checked. Accepted by the owner as a known risk: it is very unlikely, and the next run catches it.
+  Guarding it would mean Biome's JSON reporter, which Biome labels unstable, or matching Biome's
+  printed wording.
 - **Running time.** A passing run makes five Biome runs on a one-line file (the `--version` check and
   four presets), a failing one at most nine (adding `src/base.json` and three deltas); probed, one
   load takes about 60 ms.

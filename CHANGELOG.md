@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/dabay6/biome-config/compare/biome-config-v1.2.0...biome-config-v1.3.0) (2026-12-10)
+
+
+### Features
+
+* hold projects to the biome versions tested here ([46dd65a](https://github.com/dabay6/biome-config/commit/46dd65a7901b4f4b34313d0fb76d9dd52977b786))
+* hold projects to the biome versions tested here ([c1ce1c4](https://github.com/dabay6/biome-config/commit/c1ce1c480d58ccfaff75321a6c54f3d9994ed225))
+
+
+### Bug Fixes
+
+* move the presets off a setting biome deprecated ([1ae2842](https://github.com/dabay6/biome-config/commit/1ae28429445ddb0c55f55c5f2d7aeabe83cb96fb))
+
 ## [1.2.0](https://github.com/dabay6/biome-config/compare/biome-config-v1.1.1...biome-config-v1.2.0) (2026-12-06)
 
 

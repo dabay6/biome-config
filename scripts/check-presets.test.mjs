@@ -97,6 +97,20 @@ test('fails on a misspelled rule in a delta, pointing at the delta', () => {
   assert.equal(result.stdout, '');
 });
 
+test('fails on a notice, though Biome exits 0', () => {
+  const copy = copyRepo();
+
+  assert.equal(run(copy, 'scripts/build.mjs').status, 0);
+  edit(copy, 'dist/react.json', '{', '{ "$schema": "https://biomejs.dev/schemas/2.5.0/schema.json",');
+
+  const result = run(copy, 'scripts/check-presets.mjs');
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /biome-config: Biome did not pass with dist[/\\]react\.json\n/);
+  assert.match(result.stderr, /schema version does not match/i);
+  assert.equal(count(result.stderr, /Biome did not pass with/g), 1);
+});
+
 test('reports a broken base once, however many presets share it', () => {
   const copy = copyRepo();
 

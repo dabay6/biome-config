@@ -3,7 +3,7 @@
   "root": true,
   "extends": ["./src/base.json"],
   "files": {
-    "includes": ["src/**/*.json", "scripts/**/*.mjs", "*.json", "*.md", "!package-lock.json"]
+    "includes": ["src/**/*.json", "scripts/**/*.mjs", "*.json", "*.md", "!CHANGELOG.md", "!package-lock.json"]
   },
   "vcs": {
     "clientKind": "git",

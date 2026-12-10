@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 /**
  * Check that Biome loads every preset the package exports, so a preset that would stop a consumer's
  * Biome with a configuration error fails `npm test` instead. Each built preset is loaded with
- * `biome check --config-path` against a fixture that is clean under every preset (LOAD-1 to LOAD-3).
+ * `biome check --config-path` against a fixture that is clean under every preset (LOAD-1 to LOAD-3),
+ * and must print no diagnostic, since Biome reports some configuration problems and exits 0 (NOTICE-1).
  * When a preset fails, its sources are loaded on their own too, to point at the line to edit; they
  * never decide the verdict (LOAD-4). A missing preset file, or a Biome that cannot start, is reported
  * as one problem (LOAD-5).
@@ -26,6 +27,9 @@ const NON_PRESET_EXPORTS = [];
 
 /** The longest one Biome run may take, in milliseconds (RUN-2). */
 const TIMEOUT_MS = 60_000;
+
+/** The heading line of a Biome diagnostic, which ends in a run of `━` (NOTICE-1). */
+const DIAGNOSTIC = /━{5,}\s*$/m;
 
 /** What a source's problem line adds after its file name (LOAD-4). */
 const SOURCE_NOTE = ", loaded on its own: a source is only part of a preset, so this may not be the preset's error";
@@ -60,13 +64,15 @@ const runBiome = (args) => {
 
 /**
  * Load `relative` as Biome's configuration against the fixture, recording a problem when Biome does not
- * pass; `note` follows the file name in the problem's line. Whether Biome passed (LOAD-2, REPORT-1).
+ * pass or prints any diagnostic; `note` follows the file name in the problem's line. Whether the load
+ * passed (LOAD-2, NOTICE-1, REPORT-1).
  */
 const load = (relative, note = '') => {
-  const { output, passed } = runBiome(['check', `--config-path=${path.join(root, relative)}`, FIXTURE]);
+  const result = runBiome(['check', '--colors=off', `--config-path=${path.join(root, relative)}`, FIXTURE]);
+  const passed = result.passed && !DIAGNOSTIC.test(result.output);
 
   if (!passed) {
-    problems.push({ line: `Biome did not pass with ${relative}${note}`, output });
+    problems.push({ line: `Biome did not pass with ${relative}${note}`, output: result.output });
   }
 
   return passed;

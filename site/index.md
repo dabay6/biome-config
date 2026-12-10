@@ -20,13 +20,16 @@ hero:
 npm i -D @dabay6/biome-config @biomejs/biome
 ```
 
+It works with Biome `>=2.5 <2.7`. If npm refuses with a peer dependency conflict (`ERESOLVE`), install a Biome in that
+range: `npm i -D @dabay6/biome-config "@biomejs/biome@>=2.5 <2.7"`.
+
 ## Use
 
 In your project's `biome.json`:
 
 ```jsonc
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.4/schema.json",
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "extends": ["@dabay6/biome-config/react"]
 }
 ```

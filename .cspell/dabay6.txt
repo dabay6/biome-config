@@ -7,6 +7,8 @@ dabay
 dabay6
 dedup
 dogfood
+eresolve
+filenaming
 formatter
 kebab
 linter

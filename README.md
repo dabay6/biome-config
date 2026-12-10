@@ -19,13 +19,17 @@ type-aware rules and the dabay6 custom type-hygiene rules.
 npm i -D @dabay6/biome-config @biomejs/biome
 ```
 
+It works with Biome `>=2.5 <2.7`. If npm refuses with a peer dependency conflict
+(`ERESOLVE`), install a Biome in that range:
+`npm i -D @dabay6/biome-config "@biomejs/biome@>=2.5 <2.7"`.
+
 ## Usage
 
 In your project's `biome.json`:
 
 ```jsonc
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.4/schema.json",
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "extends": ["@dabay6/biome-config/react"]
 }
 ```
@@ -53,8 +57,12 @@ scripts/fixtures/preset-probe.ts  ← the file each preset checks; keep it clean
 
 - `npm run build` regenerates `dist/`.
 - `npm test` builds, checks that every preset loads in Biome, checks the docs
-  against the presets, self-lints the repo, and runs the preset check's tests.
+  against the presets, self-lints the repo, and runs the checks' tests.
 - Edit rules in `src/` only — never hand-edit `dist/`.
+- The Biome versions a project may use are `peerDependencies` in `package.json`.
+  Moving to a new Biome minor raises the upper bound to just above it and ships
+  as a patch release. Raising the lower bound is a breaking change, so it ships
+  as a major release.
 - `dist/` is git-ignored and rebuilt on `prepack`, so it is always fresh in the
   published tarball.
 - The documentation site is its own package in `site/`. Run `npm ci` there

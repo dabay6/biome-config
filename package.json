@@ -40,13 +40,13 @@
     "lint:fix": "biome check . --write",
     "prepack": "npm run build",
     "prepare": "husky",
-    "test": "node scripts/build.mjs && node scripts/check-presets.mjs && node scripts/check-docs.mjs && biome check . && node --test scripts/check-presets.test.mjs"
+    "test": "node scripts/build.mjs && node scripts/check-presets.mjs && node scripts/check-docs.mjs && biome check . && node --test scripts/*.test.mjs"
   },
   "peerDependencies": {
-    "@biomejs/biome": ">=2.5 <3"
+    "@biomejs/biome": ">=2.5 <2.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.4",
+    "@biomejs/biome": "2.6.10",
     "@commitlint/cli": "21.2.0",
     "@commitlint/config-conventional": "21.2.0",
     "@commitlint/types": "21.2.0",

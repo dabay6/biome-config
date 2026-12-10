@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.4/schema.json",
+  "$schema": "../node_modules/@biomejs/biome/configuration_schema.json",
   "assist": {
     "actions": {
       "source": {
@@ -52,7 +52,7 @@
         "noNamespaceImport": "warn",
         "noReExportAll": "off"
       },
-      "recommended": true,
+      "preset": "recommended",
       "style": {
         "noInferrableTypes": "error",
         "noParameterAssign": "error",

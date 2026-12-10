@@ -12,6 +12,9 @@ together.
 npm i -D @dabay6/biome-config @biomejs/biome
 ```
 
+It works with Biome `>=2.5 <2.7`. If npm refuses with a peer dependency conflict (`ERESOLVE`), install
+a Biome in that range: `npm i -D @dabay6/biome-config "@biomejs/biome@>=2.5 <2.7"`.
+
 ## Usage
 
 Reference a preset from your project's `biome.json` via `extends`. Because the value is a **package
@@ -19,7 +22,7 @@ specifier** (no leading `.`, no `.json` suffix), Biome resolves it from `node_mo
 
 ```jsonc
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.4/schema.json",
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "extends": ["@dabay6/biome-config/react"],
   "files": {
     "includes": ["src/**/*.ts", "src/**/*.tsx"]

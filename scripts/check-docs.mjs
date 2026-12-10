@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 /**
  * Check the documentation site against the package, so the docs cannot drift silently. Every preset
  * in `package.json`'s `exports` has a row in the Presets page's table, and every row names a preset
- * that exists (CHECK-1). Every Biome schema URL in the README and the site names the version
- * `src/base.json` carries, the one the shipped presets carry (CHECK-2).
+ * that exists (CHECK-1). No page or configuration names a Biome version in a schema URL (SCHEMA-3), and
+ * the pages state the Biome range `package.json` allows, and no other (DOCS-3).
  */
 
 /** The repository root. */
@@ -18,11 +18,14 @@ const PRESETS_PAGE = 'site/guide/presets.md';
 /** `exports` keys, without `./`, that are not presets and so have no row in the table; none today. */
 const NON_PRESET_EXPORTS = [];
 
-/** A Biome schema URL, capturing its version. */
-const SCHEMA_URL = /https:\/\/biomejs\.dev\/schemas\/([^/]+)\/schema\.json/g;
+/** How a versioned Biome schema URL starts (SCHEMA-3). */
+const VERSIONED_SCHEMA = 'https://biomejs.dev/schemas/';
 
-/** One Biome schema URL, capturing its version, for a single match. */
-const SCHEMA_URL_ONE = new RegExp(SCHEMA_URL.source);
+/** The pages that state the Biome range (DOCS-3). */
+const RANGE_PAGES = ['README.md', 'site/index.md', 'site/guide/index.md', PRESETS_PAGE];
+
+/** Text in the form of the Biome range; `renovate.json` finds the range by the same form (DOCS-3). */
+const RANGE_FORM = />=\d+\.\d+ <\d+\.\d+/g;
 
 /** A table row's first cell holding one name in backticks, capturing the name. */
 const PRESET_CELL = /^`([^`]+)`$/;
@@ -95,20 +98,6 @@ for (const name of unknown) {
   problems.push(`${PRESETS_PAGE}: \`${name}\` has a table row but is not in package.json's exports`);
 }
 
-/**
- * The Biome version the shipped presets carry, from `src/base.json`'s `$schema`, or undefined when
- * it holds no Biome schema URL, which is recorded as a problem.
- */
-const readShippedVersion = () => {
-  const version = SCHEMA_URL_ONE.exec(String(JSON.parse(readText('src/base.json')).$schema))?.[1];
-
-  if (version === undefined) {
-    problems.push('src/base.json has no Biome schema URL in its $schema');
-  }
-
-  return version;
-};
-
 /** The guide's pages, or none when `site/guide/` is missing, which is recorded as a problem. */
 const readGuidePages = () => {
   if (!existsSync(path.join(root, 'site/guide'))) {
@@ -126,24 +115,33 @@ const readGuidePages = () => {
     });
 };
 
-/** The Biome version the shipped presets carry. */
-const shippedVersion = readShippedVersion();
+/** The Biome versions a project may use, as `package.json` states them. */
+const biomeRange = JSON.parse(readText('package.json')).peerDependencies['@biomejs/biome'];
 
-/** The pages whose schema URLs must name the shipped version (CHECK-2). */
-const pages = ['README.md', 'site/index.md', ...readGuidePages()];
+/** The files checked for schema URLs and ranges, each once (SCHEMA-3, DOCS-3). */
+const files = new Set([...RANGE_PAGES, ...readGuidePages(), 'src/base.json', 'biome.json']);
 
-if (shippedVersion !== undefined) {
-  for (const page of pages) {
-    if (!existsSync(path.join(root, page))) {
-      problems.push(`${page} is missing`);
+for (const file of files) {
+  if (!existsSync(path.join(root, file))) {
+    problems.push(`${file} is missing`);
 
-      continue;
-    }
+    continue;
+  }
 
-    for (const [, version] of readText(page).matchAll(SCHEMA_URL)) {
-      if (version !== shippedVersion) {
-        problems.push(`${page}: schema version ${version}, but src/base.json carries ${shippedVersion}`);
-      }
+  /** The file's text. */
+  const text = readText(file);
+
+  if (text.includes(VERSIONED_SCHEMA)) {
+    problems.push(`${file}: names a Biome version in a schema URL; use the schema in node_modules/@biomejs/biome`);
+  }
+
+  if (RANGE_PAGES.includes(file) && !text.includes(biomeRange)) {
+    problems.push(`${file}: does not state the Biome range, ${biomeRange}`);
+  }
+
+  for (const [stated] of text.matchAll(RANGE_FORM)) {
+    if (stated !== biomeRange) {
+      problems.push(`${file}: states the Biome range ${stated}, but package.json allows ${biomeRange}`);
     }
   }
 }

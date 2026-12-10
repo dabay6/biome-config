@@ -47,10 +47,13 @@ src/react.delta.json    ← react-only overrides
 src/vue.delta.json      ← vue-only overrides
 scripts/build.mjs       ← deep-merges base + delta → dist/{base,node,react,vue}.json
 scripts/check-docs.mjs  ← checks the documentation site against the presets
+scripts/check-presets.mjs  ← checks that Biome loads every built preset
+scripts/fixtures/preset-probe.ts  ← the file each preset checks; keep it clean
 ```
 
 - `npm run build` regenerates `dist/`.
-- `npm test` builds, checks the docs against the presets, and self-lints the repo.
+- `npm test` builds, checks that every preset loads in Biome, checks the docs
+  against the presets, self-lints the repo, and runs the preset check's tests.
 - Edit rules in `src/` only — never hand-edit `dist/`.
 - `dist/` is git-ignored and rebuilt on `prepack`, so it is always fresh in the
   published tarball.

@@ -197,11 +197,9 @@ configuration does nothing until then.
 ## Risks
 
 - **The cap binds only where npm enforces it.** A project still on 1.2.0 keeps that version's open
-  range, and one that uses a package manager that only warns about peer
-  dependencies, can install any Biome. npm itself only warns when such a project upgrades Biome on its
-  own (probed). Accepted: the warning still names this package. *Session's call.*
-
-
+  range. A package manager may only warn about a peer dependency, as npm itself does when a project
+  that already has this package upgrades Biome (probed). *Session's call:* accepted, since the warning
+  still names this package.
 - **The owner becomes the gate.** Projects cannot move to a new minor until a bump is merged and
   released. Accepted by the owner.
 - **A rule that only a newer Biome knows cannot enter the presets** without raising the floor, so

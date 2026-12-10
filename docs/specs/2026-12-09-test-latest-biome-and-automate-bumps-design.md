@@ -11,7 +11,8 @@
 - `docs/specs/2026-12-09-check-every-preset-loads-design.md`: LOAD-2 and LOAD-4 (a load can now fail
   on a notice, not only on Biome's exit code), and its non-goals about other Biome versions and the
   `recommended` deprecation.
-- `docs/specs/2026-12-05-docs-site-design.md`: CHECK-2 (the schema URL check), and what it says the
+- `docs/specs/2026-12-05-docs-site-design.md`: CHECK-2 (the schema URL check), the `$schema` in the
+  minimal `biome.json` that SITE-4 gives and README-1 reuses, and what it says the
   Presets page states about `$schema` and the peer range.
 
 Terms used below:
@@ -55,8 +56,8 @@ each bump.
 
 **Goals:**
 
-- A new Biome minor reaches consuming projects only after it has been tested here and released.
-  Biome patch releases reach them untested; the owner accepts that.
+- A new Biome minor reaches a project on this package's latest version only after it has been tested
+  here and released. Biome patch releases reach them untested; the owner accepts that.
 - A bump is proposed by a pull request nobody had to remember to open.
 - A bump that breaks, renames or deprecates something a preset uses turns that pull request red, with
   Biome's own message naming it.
@@ -83,14 +84,16 @@ each bump.
 ### The range and the pin
 
 - **RANGE-1** The range becomes `>=2.5 <2.7`. Every Biome released today from 2.5.0 up stays in it, so
-  nothing that installs today is refused, and the change ships as a minor release (a `feat` commit).
+  nothing that installs today is refused, and the change ships as a minor release (a `feat` commit). If a newer
+  minor is out by the day it is built, the cap starts above that one instead, for the same reason.
 - **RANGE-2** The pin becomes 2.6.10, so the top of the range is tested from the start.
-  *Session's call:* or the latest 2.6 patch on the day it is built.
+  *Session's call:* or the latest Biome in the range on the day it is built.
 - **RANGE-3** `biome.json` leaves `CHANGELOG.md` out of `files.includes`. Biome 2.6 formats Markdown,
   and release-please generates that file in another style (probed: it is the only file that fails), so
   every release would otherwise break `npm test`. *Session's call.*
-- **RANGE-4** A minor bump raises the cap by one minor, ships as a patch release, and leaves the floor
-  alone. Raising the floor is a breaking change, so it ships as a major release. The README's
+- **RANGE-4** A minor bump raises the cap to just above the minor it moves the pin to, ships as a patch release, and
+  leaves the floor alone. If Biome released two minors since the last bump, the one in between comes
+  into the range untested; *session's call:* accepted, as patches are. Raising the floor is a breaking change, so it ships as a major release. The README's
   Development section says both.
 
 ### Testing both ends
@@ -106,7 +109,8 @@ each bump.
 - **NOTICE-1** A load also fails when Biome exits 0 but prints a diagnostic that is not an accepted
   notice. It is reported like any failed load, with Biome's output. A diagnostic starts at a heading
   line that ends in a run of `━` (probed on 2.6.10:
-  `…/dist/react.json:38:13 deserialize  DEPRECATED  ━━━━`) and runs to the next heading. The check
+  `…/dist/react.json:38:13 deserialize  DEPRECATED  ━━━━`; a path of 130 characters still draws ten of
+  them) and runs to the next heading. The check
   tells Biome to print no color. *Session's call:* any diagnostic, not only the `deserialize` ones
   about the configuration, because the file being checked is meant to draw none.
 - **NOTICE-2** Accepted notices are a list in `scripts/check-presets.mjs`, each entry a piece of the
@@ -140,8 +144,8 @@ each bump.
 - **DOCS-1** The install command stays `npm i -D @dabay6/biome-config @biomejs/biome`. Under it, in
   `README.md`, `site/index.md` and `site/guide/index.md`, one line states the range, and says that if
   npm refuses with a peer dependency conflict (`ERESOLVE`), the project should install a Biome in that
-  range: `npm i -D @dabay6/biome-config "@biomejs/biome@>=2.5 <2.7"`. The conflict meets a project already on a Biome past the cap. A project with no
-  Biome yet does not see it: the install command then takes the newest Biome in the range (both
+  range: `npm i -D @dabay6/biome-config "@biomejs/biome@>=2.5 <2.7"`. The conflict meets a project
+  already on a Biome past the cap. A project with no Biome yet does not see it: the install command then takes the newest Biome in the range (both
   probed with npm 10.9.3 and a package capped below the latest Biome).
 - **DOCS-2** `site/guide/presets.md` states the range and what it means: a Biome minor is added once
   the presets have been tested with it. Its two sentences about the
@@ -157,15 +161,16 @@ each bump.
 - **BUMP-2** One pull request carries everything a bump changes: the pin, the lock file, and for a
   minor bump the cap in `package.json` and the range in the covered pages. Renovate's npm support
   moves the first three; a pattern in its configuration (a custom regex manager, matching DOCS-3's
-  form) finds the range in the pages. All are put in one group, which is what makes it one pull
-  request. The ranges use Renovate's `widen` strategy, which raises only the cap; its default for a
+  form) finds the range in the pages. They all name `@biomejs/biome`, or are put in one group, so they share
+  one pull request. The ranges use Renovate's `widen` strategy, which raises only the cap; its default for a
   custom pattern would drop the floor. Dated specs and plans are never edited.
   *Session's call:* the owner decided that the docs state the range and `check-docs` enforces it;
   having Renovate edit it keeps that from turning every minor bump red until someone edits four pages.
 - **BUMP-3** A minor bump's commit is a `fix`, so release-please publishes it; a patch bump's is a
   `chore`, which publishes nothing. Both pass commitlint, which checks the form and
   spelling of every commit in a pull request (probed: `fix(deps): update dependency @biomejs/biome to
-  v2.7.0`, and a `chore` one), so no word needs adding to `.cspell/dabay6.txt`.
+  v2.7.0`, a `chore` one, and the shorter subjects of a
+  grouped update, such as `fix(deps): update biome to v2.7.0`), so no word needs adding to `.cspell/dabay6.txt`.
 
 **Owner's step, once, after merging:** install the Renovate GitHub app on this repository. The
 configuration does nothing until then.
@@ -190,6 +195,12 @@ configuration does nothing until then.
 - **Detect notices from Biome's JSON reporter.** Probed: it lists no configuration notices.
 
 ## Risks
+
+- **The cap binds only where npm enforces it.** A project still on 1.2.0 keeps that version's open
+  range, and one that uses a package manager that only warns about peer
+  dependencies, can install any Biome. npm itself only warns when such a project upgrades Biome on its
+  own (probed). Accepted: the warning still names this package. *Session's call.*
+
 
 - **The owner becomes the gate.** Projects cannot move to a new minor until a bump is merged and
   released. Accepted by the owner.

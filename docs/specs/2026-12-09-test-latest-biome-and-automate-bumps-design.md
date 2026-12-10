@@ -130,7 +130,9 @@ each bump.
   `README.md`, `site/index.md` and `site/guide/index.md`, one line states the range, and says that if
   npm refuses with a peer dependency conflict (`ERESOLVE`), the project should install a Biome in that
   range: `npm i -D "@biomejs/biome@>=2.5 <2.7"`, beside `@dabay6/biome-config` when that is not
-  installed yet.
+  installed yet. The conflict meets a project already on a Biome past the cap. A project with no
+  Biome yet does not see it: the install command then takes the newest Biome in the range (both
+  probed with npm 10.9.3 and a package capped below the latest Biome).
 - **DOCS-2** `site/guide/presets.md` states the range and what it means: a Biome minor is added once
   the presets have been tested with it. Its advice to match Biome to the presets' `$schema` goes.
 - **DOCS-3** `scripts/check-docs.mjs` fails when one of the four pages in DOCS-1 and DOCS-2 does not
@@ -178,7 +180,13 @@ configuration does nothing until then.
 - **The owner becomes the gate.** Projects cannot move to a new minor until a bump is merged and
   released. Accepted by the owner.
 - **A rule that only a newer Biome knows cannot enter the presets** without raising the floor, so
-  without a major release. Accepted by the owner.
+  without a major release. Accepted by the owner. The same holds for a rule Biome renames, when the
+  floor does not know the new name: while the old name only draws a notice, it goes on the accepted
+  list (NOTICE-2) until the next major release; once Biome refuses the old name, the rule is dropped
+  from the presets or the floor is raised.
+- **The docs run ahead of the package for a while.** The site deploys when a bump is merged, but the
+  package publishes when the release pull request is. In between, the docs state a cap one minor too
+  high. *Session's call:* accepted, since it ends when the owner merges the release.
 - **Biome changes how it prints diagnostics,** and notices go unseen. NOTICE-3 fails when that
   happens.
 - **Renovate does not behave as expected.** How it raises `>=2.5 <2.7` to `>=2.5 <2.8`, and leaves it

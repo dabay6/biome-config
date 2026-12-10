@@ -147,7 +147,7 @@ source file to fix.
   and never decides the verdict (LOAD-4).
 - **`dist/` is stale or missing** when the script runs outside `npm test`. `npm test` builds first
   (RUN-1); a missing preset file is reported (LOAD-5).
-- **Running time.** A passing run makes four Biome runs on a one-line file, a failing one at most nine;
+- **Running time.** A passing run makes four Biome runs on a one-line file, a failing one at most eight (four presets, `src/base.json` and three deltas);
   each takes a few milliseconds.
 
 ## Left to the builder

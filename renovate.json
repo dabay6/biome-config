@@ -1,0 +1,48 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "automerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "@biomejs/biome",
+      "description": "The Biome range the docs state, which scripts/check-docs.mjs holds to package.json",
+      "managerFilePatterns": ["README.md", "site/index.md", "site/guide/*.md"],
+      "matchStrings": ["(?<currentValue>>=\\d+\\.\\d+ <\\d+\\.\\d+)"],
+      "versioningTemplate": "npm"
+    }
+  ],
+  "enabledManagers": ["npm", "custom.regex"],
+  "packageRules": [
+    {
+      "description": "Nothing but Biome",
+      "enabled": false,
+      "matchPackageNames": ["*"]
+    },
+    {
+      "description": "Everything a Biome bump changes goes in one pull request",
+      "enabled": true,
+      "groupName": "biome",
+      "matchPackageNames": ["@biomejs/biome"]
+    },
+    {
+      "description": "Raise only the upper bound of the range in the docs, as Renovate does in peerDependencies",
+      "matchManagers": ["custom.regex"],
+      "rangeStrategy": "widen"
+    },
+    {
+      "description": "A minor bump publishes a release; a patch bump stays a chore",
+      "matchUpdateTypes": ["minor"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "description": "A new Biome major is never proposed",
+      "enabled": false,
+      "matchUpdateTypes": ["major"]
+    }
+  ],
+  "semanticCommits": "enabled",
+  "vulnerabilityAlerts": {
+    "enabled": false
+  }
+}

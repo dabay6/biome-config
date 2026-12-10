@@ -20,12 +20,19 @@ Terms used below:
   wrote this spec rather than by the owner. *Probed* means tried by hand while it was written.
 - *The pin* is the exact Biome version in `package.json`'s `devDependencies`, the one `npm test` runs.
 - *The range* is the Biome versions a consuming project may use: `peerDependencies` in
-  `package.json`. Its lower bound is *the floor* and its upper bound *the cap*.
+  `package.json`. Its lower bound is *the floor* and its upper bound *the cap*. It is always written
+  `>=X.Y <X.Y`, two numbers on each side and one space between, in `package.json` and in the docs.
 - *A bump* is a change that moves the pin to a newer Biome, and the cap with it when the new version
   is outside the range. A *minor* bump goes from, say, 2.6 to 2.7; a *patch* bump from 2.6.10 to 2.6.11.
 - *The preset check* is `scripts/check-presets.mjs`, which has Biome load each built preset.
 - *The covered pages* are the Markdown pages `scripts/check-docs.mjs` reads: `README.md`,
   `site/index.md` and `site/guide/*.md`.
+- *The deltas* are `src/node.delta.json`, `src/react.delta.json` and `src/vue.delta.json`, each merged
+  onto `src/base.json` to build a preset.
+- *`recommended`* is the setting in `src/base.json` that turns on every rule Biome recommends. Biome
+  2.6 deprecates it for one named `preset`.
+- *release-please* is the bot that opens this repository's release pull requests. A `feat` commit
+  makes the next release a minor one, a `fix` a patch one; a `chore` makes none.
 
 ## Intent
 
@@ -35,8 +42,8 @@ moving to it is done by hand, with nothing to say it is due.
 
 The owner wants a Biome upgrade to keep working, or at the least to say clearly what broke. Biome's
 minor releases do not guarantee that. Probed: all four presets load under 2.6.10, but it turns on
-three more rules, prints two notices on every run that a consuming project cannot act on, and starts
-formatting Markdown, which fails this repository's own `biome check .`. Some configuration problems
+three more rules, prints two notices on every run that a consuming project cannot act on (the preset's
+`$schema` names another Biome version; `recommended` is deprecated), and starts formatting Markdown, which fails this repository's own `biome check .`. Some configuration problems
 are only notices, with exit code 0, so the preset check does not see them.
 
 This work narrows the range to what is tested, has CI test both ends of it, makes a notice fail the
@@ -129,29 +136,31 @@ each bump.
 - **DOCS-1** The install command stays `npm i -D @dabay6/biome-config @biomejs/biome`. Under it, in
   `README.md`, `site/index.md` and `site/guide/index.md`, one line states the range, and says that if
   npm refuses with a peer dependency conflict (`ERESOLVE`), the project should install a Biome in that
-  range: `npm i -D "@biomejs/biome@>=2.5 <2.7"`, beside `@dabay6/biome-config` when that is not
-  installed yet. The conflict meets a project already on a Biome past the cap. A project with no
+  range: `npm i -D @dabay6/biome-config "@biomejs/biome@>=2.5 <2.7"`. The conflict meets a project already on a Biome past the cap. A project with no
   Biome yet does not see it: the install command then takes the newest Biome in the range (both
   probed with npm 10.9.3 and a package capped below the latest Biome).
 - **DOCS-2** `site/guide/presets.md` states the range and what it means: a Biome minor is added once
   the presets have been tested with it. Its advice to match Biome to the presets' `$schema` goes.
 - **DOCS-3** `scripts/check-docs.mjs` fails when one of the four pages in DOCS-1 and DOCS-2 does not
-  state the range, or any covered page states a Biome range that is not the one in `package.json`.
+  state the range, or any covered page holds text of the form `>=X.Y <X.Y` that is not the range in
+  `package.json`. Only Biome's range is ever written that way in those pages.
 
 ### Bump pull requests
 
 - **BUMP-1** A Renovate configuration file at the repository's root covers `@biomejs/biome` and nothing
   else, never proposes a new major, and never merges.
 - **BUMP-2** One pull request carries everything a bump changes: the pin, the lock file, and for a
-  minor bump the cap in `package.json` and the range in the covered pages. Renovate finds the range in
-  the pages with a pattern of its own (a custom regex manager), set to its `widen` strategy; its
-  default for such a pattern would drop the floor. Dated specs and plans are never edited.
+  minor bump the cap in `package.json` and the range in the covered pages. Renovate's npm support
+  moves the first three; a pattern in its configuration (a custom regex manager, matching DOCS-3's
+  form) finds the range in the pages. All are put in one group, which is what makes it one pull
+  request. The ranges use Renovate's `widen` strategy, which raises only the cap; its default for a
+  custom pattern would drop the floor. Dated specs and plans are never edited.
   *Session's call:* the owner decided that the docs state the range and `check-docs` enforces it;
   having Renovate edit it keeps that from turning every minor bump red until someone edits four pages.
 - **BUMP-3** A minor bump's commit is a `fix`, so release-please publishes it; a patch bump's is a
   `chore`, which publishes nothing. Both pass this repository's commit checks (probed:
-  `fix(deps): update dependency @biomejs/biome to v2.7.0` does). A word the spelling check refuses is
-  added to `.cspell/dabay6.txt`.
+  `fix(deps): update dependency @biomejs/biome to v2.7.0` does), so
+  no word needs adding to `.cspell/dabay6.txt`.
 
 **Owner's step, once, after merging:** install the Renovate GitHub app on this repository. The
 configuration does nothing until then.
@@ -168,7 +177,7 @@ configuration does nothing until then.
   the bump to be done by hand.
 - **Dependabot.** Nothing lets it edit the range in the docs, so each minor bump would need a hand edit.
 - **Keep versioned schema URLs and have Renovate move them.** More places to keep in step, and the
-  most fragile part of the first design.
+  most fragile part of an earlier draft of this design.
 - **State the range on one page and link to it,** instead of having Renovate edit four. Simpler, but
   the owner wants the line under the install command, where the error is met.
 - **Run `biome migrate` on the bump pull request.** Untested on the delta files, and the part most

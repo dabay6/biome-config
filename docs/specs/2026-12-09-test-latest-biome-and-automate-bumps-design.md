@@ -43,8 +43,9 @@ moving to it is done by hand, with nothing to say it is due.
 The owner wants a Biome upgrade to keep working, or at the least to say clearly what broke. Biome's
 minor releases do not guarantee that. Probed: all four presets load under 2.6.10, but it turns on
 three more rules, prints two notices on every run that a consuming project cannot act on (the preset's
-`$schema` names another Biome version; `recommended` is deprecated), and starts formatting Markdown, which fails this repository's own `biome check .`. Some configuration problems
-are only notices, with exit code 0, so the preset check does not see them.
+`$schema` names another Biome version; `recommended` is deprecated), and starts formatting Markdown,
+which fails this repository's own `biome check .`. Some configuration problems are only notices, with
+exit code 0, so the preset check does not see them.
 
 This work narrows the range to what is tested, has CI test both ends of it, makes a notice fail the
 preset check, and has Renovate (a service that opens pull requests for new dependency versions) propose
@@ -111,12 +112,15 @@ each bump.
 - **NOTICE-2** Accepted notices are a list in `scripts/check-presets.mjs`, each entry a piece of the
   notice's text and why it is accepted. It starts with one: the deprecation of `recommended`
   ("The use of the recommended field has been deprecated"), put off until Biome 3. An entry that
-  matches nothing is fine, since Biome 2.5 does not print that notice.
+  matches nothing is fine, since Biome 2.5 does not print that notice (probed:
+  2.5.0 and 2.5.4 print no diagnostic for any of the four presets, whatever the spec this one amends
+  says).
 - **NOTICE-3** A test shows that an unaccepted notice fails the check, using one the pin really prints:
   a preset whose `$schema` names another Biome version (probed on 2.6.10: a `deserialize` notice, exit
   0). The test adds that `$schema` to the built preset, since the build leaves it out (SCHEMA-2).
   Because it runs on every bump, it also fails if Biome's headings change and the check can no
-  longer see notices.
+  longer see notices. It does not run on the floor, whose Biome prints no such
+  notice (probed on 2.5.0) and whose headings cannot change until the floor is raised.
 
 ### Schema references
 
@@ -140,7 +144,8 @@ each bump.
   Biome yet does not see it: the install command then takes the newest Biome in the range (both
   probed with npm 10.9.3 and a package capped below the latest Biome).
 - **DOCS-2** `site/guide/presets.md` states the range and what it means: a Biome minor is added once
-  the presets have been tested with it. Its advice to match Biome to the presets' `$schema` goes.
+  the presets have been tested with it. Its two sentences about the
+  presets' `$schema` (what it names, and to match Biome to it) go.
 - **DOCS-3** `scripts/check-docs.mjs` fails when one of the four pages in DOCS-1 and DOCS-2 does not
   state the range, or any covered page holds text of the form `>=X.Y <X.Y` that is not the range in
   `package.json`. Only Biome's range is ever written that way in those pages.
@@ -158,9 +163,9 @@ each bump.
   *Session's call:* the owner decided that the docs state the range and `check-docs` enforces it;
   having Renovate edit it keeps that from turning every minor bump red until someone edits four pages.
 - **BUMP-3** A minor bump's commit is a `fix`, so release-please publishes it; a patch bump's is a
-  `chore`, which publishes nothing. Both pass this repository's commit checks (probed:
-  `fix(deps): update dependency @biomejs/biome to v2.7.0` does), so
-  no word needs adding to `.cspell/dabay6.txt`.
+  `chore`, which publishes nothing. Both pass commitlint, which checks the form and
+  spelling of every commit in a pull request (probed: `fix(deps): update dependency @biomejs/biome to
+  v2.7.0`, and a `chore` one), so no word needs adding to `.cspell/dabay6.txt`.
 
 **Owner's step, once, after merging:** install the Renovate GitHub app on this repository. The
 configuration does nothing until then.

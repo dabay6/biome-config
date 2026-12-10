@@ -16,9 +16,9 @@ misspelled rule name in `src/react.delta.json` passes `npm test`, while every co
 preset gets a hard configuration error ("Found an unknown key") the moment Biome starts. The idea
 came from a session looking for improvements to the project.
 
-This work adds a check, run by `npm test`, that has Biome load every source file and every built
-preset as a configuration, and fails with Biome's own message, pointing at the file to fix, when one
-does not load.
+This work adds a check, run by `npm test`, that has Biome load every built preset as a
+configuration, and fails with Biome's own message when one does not load, pointing also at the
+source file to fix.
 
 ## Goals, non-goals and anti-goals
 
@@ -52,24 +52,24 @@ does not load.
 
 ### What is checked
 
-- **LOAD-1** The check has Biome load each of these as its configuration, one at a time, with
-  `--config-path`: `src/base.json`, every `src/*.delta.json`, and the file each `package.json`
-  `exports` entry points at (today `dist/base.json`, `dist/node.json`, `dist/react.json` and
-  `dist/vue.json`).
+- **LOAD-1** The check has Biome load, one at a time, the file each `package.json` `exports` entry
+  points at (today `dist/base.json`, `dist/node.json`, `dist/react.json` and `dist/vue.json`). These
+  loads alone decide whether the check passes.
 - **LOAD-2** Each load runs `biome check --config-path <file> <fixture>` against one committed fixture
   file, using the repo's own Biome from `node_modules`, and a load passes only when Biome exits 0.
-  Loading a source file directly works because every Biome configuration field is optional, so a
-  delta is a valid partial configuration (probed with Biome 2.5.4: each current delta exits 0, and a
-  delta with a misspelled rule exits 1 with "Found an unknown key" at the delta's own file and line).
 - **LOAD-3** The fixture is a committed file outside `dist/` that every preset checks cleanly, today
   one line, `export const probe = 1;` (probed: exit 0 under all four built presets, inside the repo
   and outside it). Its name or a comment says what it is for and that it must stay clean under every
   preset. A clean fixture is what lets a non-zero exit mean a real problem; if the fixture ever draws
   a lint or format error, Biome's printed message shows that, so it is not mistaken for a
   configuration error.
-- **LOAD-4** A built preset whose sources already failed (`src/base.json`, or its own
-  `src/<name>.delta.json`) is not loaded, so one mistake is reported once, at its source. *Session's
-  call.*
+- **LOAD-4** When a built preset fails, the check then loads its sources the same way, each on its own:
+  `src/base.json`, and `src/<name>.delta.json` when it exists. Their output is printed after the
+  preset's, labelled as the sources loaded on their own, because it points at the line in the file to
+  edit (probed with Biome 2.5.4: a delta with a misspelled rule exits 1 with "Found an unknown key" at
+  the delta's own file and line). A source load never decides the verdict: a delta is only part of a
+  configuration and may rightly fail alone, for example a rule's `options` without the `level` that
+  `src/base.json` supplies (probed: "The key `level` is missing"). *Session's call.*
 - **LOAD-5** An `exports` entry whose file does not exist is a problem reported like the others, not a
   crash.
 
@@ -89,12 +89,17 @@ does not load.
   changes. *Session's call.*
 - **RUN-2** The script runs Biome as a child process without a shell, capturing its output.
   *Session's call.*
+- **RUN-3** The README's layout listing names the new script and the fixture, and its `npm test` line
+  says that it checks every preset loads.
 
 ## Alternatives considered
 
-- **Load only the built presets.** Simpler, and it is what consumers get, but Biome then points at a
-  line in `dist/<name>.json`, a generated file the reader must not edit. The owner preferred pointing
-  at the source when that is easy, and loading the source directly is easy (LOAD-2).
+- **Load only the built presets.** Simpler, and it is what consumers get, but Biome then points only
+  at a line in `dist/<name>.json`, a generated file the reader must not edit. The owner preferred
+  pointing at the source when that is easy (LOAD-4).
+- **Load the sources as the verdict, and skip a preset whose sources failed.** A correct delta can
+  fail on its own (a rule's `options` without its `level`), so a preset that ships fine would be
+  reported broken, and its real load skipped.
 - **Load each built preset through `extends` from a wrapper `biome.json`,** the way a consumer does.
   Probed: Biome then reports the error's line against the wrapper file, not the preset, which is
   misleading.
@@ -121,8 +126,9 @@ does not load.
   look broken. The fixture is committed and `src/base.json` sets no `files` or `vcs` filters, so it is
   processed; if a preset ever ignores it, the failure says so. The check never passes
   `--no-errors-on-unmatched`, which would hide it.
-- **A future Biome stops accepting a partial configuration** as `--config-path`. The source loads
-  would then fail on every delta at once, with Biome's message; the dist loads still guard what ships.
+- **A source load fails for a reason unrelated to the preset's error,** since a delta is only part of
+  a configuration. Source output is shown only when its preset failed, labelled as loaded on its own,
+  and never decides the verdict (LOAD-4).
 - **`dist/` is stale or missing** when the script runs outside `npm test`. `npm test` builds first
   (RUN-1); a missing preset file is reported (LOAD-5).
 - **Running time.** Eight Biome runs on a one-line file take a few milliseconds each.
@@ -131,6 +137,4 @@ does not load.
 
 - The fixture's path and file name, within LOAD-3.
 - The exact wording of each `biome-config:` line and the passing line.
-- How the script finds the delta files (a directory listing of `src/`, or names derived from
-  `exports`), as long as every `src/*.delta.json` is loaded.
 - Whether the script also gets its own `npm run` entry.

@@ -79,21 +79,24 @@ source file to fix.
   `src/base.json`, and `src/<name>.delta.json` when that file exists, `<name>` being the preset name
   from LOAD-1 (the base preset has no delta). Each source is loaded at most once per
   run, however many failing presets share it, and only a source that fails has its output printed,
-  once, after the presets' output and labelled as loaded on its own, because it points at the line in
+  once, after the presets' output, under a line saying the source was loaded on its own and may fail
+  for reasons that are not the preset's error, because it points at the line in
   the file to edit (probed with Biome 2.5.4: a delta with a misspelled rule exits 1 with "Found an unknown key" at
   the delta's own file and line). A source load never decides the verdict: a delta is only part of a
   configuration and may rightly fail alone, for example a rule's `options` without the `level` that
   `src/base.json` supplies (probed: "The key `level` is missing"). *Session's call.*
 - **LOAD-5** An `exports` entry whose file does not exist is a problem reported like the others, not a
-  crash. So is Biome failing to start (for example `node_modules` missing): the problem names the
-  error, and the check exits non-zero.
+  crash, and its sources are not loaded. Before any load, the check confirms Biome's entry point
+  exists; when it does not (for example `node_modules` missing), or Biome cannot be started at all,
+  the check reports that one problem, loads nothing, and exits non-zero, so a missing Biome is never
+  reported as every preset broken.
 
 ### What the failure says
 
 - **REPORT-1** The check loads every file before it reports. Each failing preset, and each failing
   source, is one problem: the check prints it on its own `biome-config:` line naming the file, as
-  `scripts/check-docs.mjs` does, followed by Biome's full output for that file (both stdout and
-  stderr; Biome writes configuration errors to stderr), and exits non-zero. Biome's output names the error, the file and the line, and lists the valid
+  `scripts/check-docs.mjs` does, followed by Biome's full output for that file (stdout, then stderr;
+  Biome writes configuration errors to stderr), and exits non-zero. Biome's output names the error, the file and the line, and lists the valid
   keys for an unknown key.
 - **REPORT-2** On a run with no problem, the check prints only one `biome-config:` line saying every
   preset loads, and none of Biome's output. *Session's call.*
@@ -103,8 +106,10 @@ source file to fix.
 - **RUN-1** The check is a new script, `scripts/check-presets.mjs`, and `npm test` runs it right after
   the build and before `scripts/check-docs.mjs`. CI's `test` job runs `npm test`, so no workflow
   changes. *Session's call.*
-- **RUN-2** The script runs Biome as a child process without a shell, capturing its output.
-  *Session's call.*
+- **RUN-2** The script runs Biome as a child process without a shell, capturing its output, with
+  every path (Biome's entry point, each configuration, the fixture) resolved from the repository
+  root, found from the script's own location as `scripts/check-docs.mjs` finds it, and the root as
+  the child's working directory, so it works from any current directory. *Session's call.*
 - **RUN-3** The README's layout listing names the new script and the fixture, and its `npm test` line
   says that it checks every preset loads.
 

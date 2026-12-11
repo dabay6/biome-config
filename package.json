@@ -27,6 +27,7 @@
   "bugs": "https://github.com/dabay6/biome-config/issues",
   "exports": {
     "./base": "./dist/base.json",
+    "./biome-only": "./dist/biome-only.json",
     "./node": "./dist/node.json",
     "./react": "./dist/react.json",
     "./vue": "./dist/vue.json"

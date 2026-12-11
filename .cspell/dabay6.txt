@@ -28,3 +28,5 @@ vite
 vitepress
 vitest
 webawesome
+worktree
+worktrees

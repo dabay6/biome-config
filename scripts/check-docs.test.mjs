@@ -55,7 +55,7 @@ test('passes, printing one line, when the docs match', () => {
   assert.equal(result.stdout, 'biome-config: the docs match the presets\n');
 });
 
-for (const file of ['README.md', 'site/guide/vue.md', 'src/base.json', 'biome.json']) {
+for (const file of ['README.md', 'site/guide/vue.md', 'src/base.json', 'src/biome-only.json', 'biome.json']) {
   test(`fails on a versioned schema URL in ${file}`, () => {
     const copy = copyRepo();
     const url = 'https://biomejs.dev/schemas/2.6.10/schema.json';

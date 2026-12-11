@@ -135,16 +135,11 @@ const parts = [
   { name: 'lint/suspicious/useArraySortCompare', setting: '"useArraySortCompare": "error"' },
 ];
 
-/** The `setting` of a part with its value replaced by `value`. */
-const withValue = (setting, value) => {
-  return setting.replace(/"[a-z]+"$/, `"${value}"`);
-};
-
 for (const { name, setting } of parts) {
   test(`fails on every stack when the add-on leaves ${name} off`, () => {
     const copy = copyRepo();
 
-    edit(copy, 'src/biome-only.json', setting, withValue(setting, 'off'));
+    edit(copy, 'src/biome-only.json', setting, setting.replace(/"[a-z]+"$/, '"off"'));
 
     const result = check(copy);
 
@@ -384,6 +379,7 @@ const { $schema: _editorSchema, ...base } = readJson('src/base.json');
 const nodeDelta = readJson('src/node.delta.json');
 =======
 
+/** The base preset, which each delta is merged onto. */
 const base = readSource('src/base.json');
 const nodeDelta = readJson('src/node.delta.json');
 >>>>>>> replace

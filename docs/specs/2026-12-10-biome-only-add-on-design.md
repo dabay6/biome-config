@@ -34,15 +34,19 @@ after its preset to get those checks from Biome.
 
 **Goals:**
 
-- A project without ESLint gets import sorting, and Biome's stable rules of the kind ESLint would
-  otherwise cover, by adding one line to its `biome.json`.
+- A project without ESLint gets import sorting, and the two rules of ADDON-2, by adding one line to
+  its `biome.json`.
 - The docs tell a reader whether the add-on is for them.
 - The project's own checks fail if the add-on stops working on any preset, or on the oldest or the
   pinned Biome.
 
 **Non-goals:**
 
-- Matching everything eslint-config checks.
+- Matching everything eslint-config checks, or turning on every stable Biome rule that looks at types
+  or other files. The owner chose the two in ADDON-2. Also stable on both versions, and left out:
+  `useArraySortCompare`, `noUndeclaredDependencies`, `noUnresolvedImports` and `noPrivateImports`,
+  whose settings suit some projects and not others, or repeat what TypeScript reports, and
+  `noDeprecatedImports`.
 - Biome's nursery rules, such as `noFloatingPromises`. A nursery rule can change in a Biome patch
   release, which reaches projects untested; one can join the add-on when it becomes stable.
 - Biome plugins (custom rules written in GritQL), which are a separate queued item.
@@ -79,24 +83,28 @@ after its preset to get those checks from Biome.
 ### The checks
 
 - **CHECK-1** `scripts/check-presets.mjs` and `scripts/check-docs.mjs` stop treating `biome-only` as a
-  preset, through the `NON_PRESET_EXPORTS` list each already has. A missing add-on file is still
-  reported as a problem, as a missing preset file is.
+  preset, through the `NON_PRESET_EXPORTS` list each already has. Before any stack, the presets check
+  loads the add-on alone; when its file is missing or it does not pass, that is reported once, with
+  `src/biome-only.json` loaded on its own as a failing preset's sources are, and nothing is stacked.
 - **CHECK-2** `scripts/check-presets.mjs` runs Biome on the add-on stacked on each preset the package
   exports, and reports a problem for each stack that:
   - does not pass on the clean fixture, `scripts/fixtures/preset-probe.ts`, the way a preset must; or
   - does not report all three parts of ADDON-2 on fixtures written to break each of them.
 
-  A preset that fails its own load is not stacked, so one mistake in `src/base.json` is not reported
+  The clean fixture proves a stack draws no configuration notice; the broken ones prove it works. A
+  preset that fails its own load is not stacked, so one mistake in `src/base.json` is not reported
   again for every stack. *Session's call.*
 - **CHECK-3** The same check confirms that each preset alone reports none of the three on those
-  fixtures, so that what CHECK-2 sees is the add-on's doing.
-- **CHECK-4** The configuration Biome loads for a stack is inside the repository, and nothing the
-  check creates is left behind or put in `dist/`. Outside the repository, Biome silently skips both
-  rules while still sorting imports (probed); `dist/` is published whole.
+  fixtures, so that what CHECK-2 sees is the add-on's doing. It also fails when a preset, or a newer
+  Biome's recommended rules, turns one of the three on, so that a person decides whether the add-on
+  still needs it. *Session's call.*
+- **CHECK-4** The configuration Biome loads for a stack is inside the folder the check runs Biome
+  from, the one holding `package.json`; git plays no part, so the check also works in the scratch
+  copies `scripts/check-presets.test.mjs` makes. With the configuration outside that folder, Biome
+  silently skips both rules while still sorting imports (probed). Nothing the check creates is left
+  behind or put in `dist/`, which is published whole.
 - **CHECK-5** The stacks are checked by `npm test` and, with no workflow change, by CI's `floor` job,
   which runs `scripts/check-presets.mjs` on the oldest Biome allowed.
-- **CHECK-6** `scripts/check-docs.mjs` fails when the add-on's guide page (DOCS-1) is missing or does
-  not name `@dabay6/biome-config/biome-only`.
 
 ### The docs
 
@@ -115,9 +123,12 @@ after its preset to get those checks from Biome.
   - that in a monorepo it goes in the root configuration's `extends`, and packages that use
     `"extends": "//"` get it (probed);
   - that a Vue project without ESLint has nothing checking its templates, since Biome reads only the
-    `<script>` block.
-- **DOCS-2** The Presets page, Getting started and the README each point to that page in a sentence,
-  next to where they say ESLint owns other rules where they say so. The README's layout listing names
+    `<script>` block, nor unused imports and variables and undeclared variables, which the `vue`
+    preset turns off because Biome reports them wrongly there; and that `noUnnecessaryConditions`
+    works on `.vue` files but reports a condition on a plain `let` that only the template changes
+    (probed), where a `ref` is what Vue needs anyway.
+- **DOCS-2** The Presets page, the `vue` preset's page, Getting started and the README each point to
+  that page in a sentence, where they say ESLint owns other rules if they do. The README's layout listing names
   `src/biome-only.json` and any new fixtures.
 
 ## Alternatives considered
@@ -155,7 +166,8 @@ after its preset to get those checks from Biome.
 
 ## Left to the builder
 
-- The fixtures' names and layout, within CHECK-2 and CHECK-3. They sit under `scripts/fixtures/`,
+- The fixtures' names and layout, within CHECK-2 and CHECK-3. TypeScript files are enough: all three
+  parts also work on `.vue` files (probed). They sit under `scripts/fixtures/`,
   which the repository's own `biome check .` does not include for `.ts` files.
 - Where a stack's configuration lives, within CHECK-4, and whether it is committed or generated.
 - The wording of each problem and passing line, and of the docs.

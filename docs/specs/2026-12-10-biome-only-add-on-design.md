@@ -94,17 +94,23 @@ after its preset to get those checks from Biome.
   - does not report all three parts of ADDON-2, as errors, on fixtures written to break each of them.
 
   The clean fixture proves a stack draws no configuration notice; the broken ones prove it works. A
-  preset that fails its own load is not stacked, so one mistake in `src/base.json` is not reported
+  preset whose file is missing or that fails its own load is not stacked, so one mistake in `src/base.json` is not reported
   again for every stack. *Session's call.*
 - **CHECK-3** The same check confirms that each preset alone reports none of the three on those
   fixtures, so that what CHECK-2 sees is the add-on's doing. It also fails when a preset, or a newer
   Biome's recommended rules, turns one of the three on, so that a person decides whether the add-on
   still needs it. *Session's call.*
-- **CHECK-4** The configuration Biome loads for a stack is inside the folder the check runs Biome
-  from, the one holding `package.json`. That holds in a checkout, and in the scratch copies that
-  `scripts/check-presets.test.mjs` runs the check in. With the configuration outside that folder, Biome
-  silently skips both rules while still sorting imports (probed). Nothing the check creates is left
-  behind or put in `dist/`, which is published whole.
+- **CHECK-4** The stack check gives the right verdict in a plain checkout, in a checkout with
+  worktrees inside it, as the owner's has in the git-ignored `.worktrees/`, and in the scratch
+  copies that `scripts/check-presets.test.mjs` runs the check in, which have no `.git` or
+  `.gitignore`. Nothing it creates is left behind or put in `dist/`, which is published whole. Two
+  behaviors of Biome make this harder than loading a preset (both probed):
+  - when the configuration is outside the folder Biome runs from, Biome silently skips both rules,
+    while still sorting imports;
+  - with either rule on, Biome reads the whole project, and stops with "Found a nested root
+    configuration" at any other `biome.json` with `"root": true`, such as a worktree's. Running
+    Biome from a temporary folder holding the configuration and the fixtures avoids it; so does
+    `vcs.useIgnoreFile` in the configuration, where there is a `.gitignore`.
 - **CHECK-5** The stacks are checked by `npm test` and, with no workflow change, by CI's `floor` job,
   which runs `scripts/check-presets.mjs` on the oldest Biome allowed.
 - **CHECK-6** `scripts/check-presets.test.mjs` gains tests that the check fails when each of the
@@ -134,6 +140,9 @@ after its preset to get those checks from Biome.
     under `linter.rules`, and a link to the existing page `site/guide/overriding-a-rule.md`;
   - that in a monorepo it goes in the root configuration's `extends`, and packages that use
     `"extends": "//"` get it, also when Biome runs from inside the package (probed);
+  - that a project with git-ignored folders holding their own root `biome.json`, such as worktrees,
+    needs `vcs.enabled`, `vcs.clientKind` and `vcs.useIgnoreFile` set, or Biome stops with "Found a
+    nested root configuration";
   - that a Vue project without ESLint has nothing checking its templates, since Biome reads only the
     `<script>` block, nor unused imports and variables and undeclared variables, which the `vue`
     preset turns off because Biome reports them wrongly there; and that `noUnnecessaryConditions`
@@ -169,12 +178,16 @@ after its preset to get those checks from Biome.
   who it is for (DOCS-1).
 - **Biome moves or changes one of the rules.** The check runs on the pinned Biome and the oldest
   allowed one (CHECK-5), and every Biome bump goes through it.
+- **The add-on stops Biome in a project with a nested root configuration,** because the two rules
+  make Biome read the whole project, where before only `biome check .` did. The error names the file,
+  and the docs say how to avoid it (DOCS-1).
 - **A rule reports something that is fine.** `noUnnecessaryConditions` believes the types: without
   TypeScript's `noUncheckedIndexedAccess`, it reports `map.key ?? 'none'` on a
   `Record<string, string>` as unnecessary (probed). A project can turn the rule off (DOCS-1).
 - **It slows Biome down,** when speed is the reason to use it. Measured on a generated project of
   3,000 files and 309,000 lines, each file importing up to five others, with no dependencies to
-  read, on Biome 2.6.10: linting went from about 0.48 s to 0.72 s. *Session's call:* acceptable, with
+  read, on Biome 2.6.10: linting went from about 0.48 s to 0.72 s. On a real project of 329 files
+  with its dependencies installed, it went from about 0.10 s to 0.12 s. *Session's call:* acceptable, with
   no warning in the docs.
 - **A rule added to the add-on later breaks a project's CI.** Adding one ships
   as a minor release, whose release notes name it. *Session's call.*

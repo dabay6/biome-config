@@ -200,17 +200,12 @@ const reportedParts = (output) => {
 };
 
 /**
- * Check the preset in `preset` alone and with the add-on in `addOn` stacked on it, in `folder`,
- * recording each problem (CHECK-2, CHECK-3).
+ * Check in `folder` that the add-on in `addOn`, stacked on the preset in `preset`, reports each of its
+ * parts as an error, leaving warnings out: its rules must fail a consumer's check (CHECK-2).
  */
-const checkStack = (folder, preset, addOn) => {
-  if (!checkClean(folder, [preset, addOn])) {
-    return;
-  }
-
-  /** The stack's errors, without its warnings: the add-on's rules must fail a consumer's check. */
-  const stacked = checkWith(folder, [preset, addOn], ['biome-only'], ['--diagnostic-level=error']);
-  const reported = reportedParts(stacked.output);
+const checkTogether = (folder, preset, addOn) => {
+  const { output } = checkWith(folder, [preset, addOn], ['biome-only'], ['--diagnostic-level=error']);
+  const reported = reportedParts(output);
 
   const missing = ADD_ON_PARTS.filter((part) => {
     return !reported.includes(part);
@@ -219,22 +214,25 @@ const checkStack = (folder, preset, addOn) => {
   if (missing.length > 0) {
     const line = `${preset} and ${addOn} together do not report, as an error, ${missing.join(', ')}`;
 
-    problems.push({ line, output: stacked.output });
+    problems.push({ line, output });
   }
+};
 
-  const alone = checkWith(folder, [preset], ['biome-only']);
-  const already = reportedParts(alone.output);
+/** Check in `folder` that the preset in `preset` alone reports no part of the add-on in `addOn` (CHECK-3). */
+const checkAlone = (folder, preset, addOn) => {
+  const { output } = checkWith(folder, [preset], ['biome-only']);
+  const already = reportedParts(output);
 
-  if (!CHECKED.test(alone.output)) {
+  if (!CHECKED.test(output)) {
     const line = `Biome did not finish checking what ${preset} alone reports`;
 
-    problems.push({ line, output: alone.output });
+    problems.push({ line, output });
   }
 
   if (already.length > 0) {
     const line = `${preset} alone reports ${already.join(', ')}, which ${addOn} is there to turn on`;
 
-    problems.push({ line, output: alone.output });
+    problems.push({ line, output });
   }
 };
 
@@ -250,7 +248,10 @@ const checkAddOn = (folder, addOn) => {
   }
 
   for (const preset of passed) {
-    checkStack(folder, preset, addOn);
+    if (checkClean(folder, [preset, addOn])) {
+      checkTogether(folder, preset, addOn);
+      checkAlone(folder, preset, addOn);
+    }
   }
 };
 

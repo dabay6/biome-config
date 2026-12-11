@@ -11,7 +11,9 @@ Shared [Biome](https://biomejs.dev) configuration presets for dabay6 Node,
 TypeScript, React, and Vue projects. The companion to
 [`@dabay6/eslint-config`](https://github.com/dabay6/eslint-config):
 Biome owns formatting plus the formatter-adjacent lint rules; ESLint owns the
-type-aware rules and the dabay6 custom type-hygiene rules.
+type-aware rules and the dabay6 custom type-hygiene rules. For a project that
+runs Biome without ESLint, there is a
+[`biome-only` add-on](https://dabay6.github.io/biome-config/guide/biome-only).
 
 ## Install
 
@@ -49,10 +51,14 @@ src/base.json           ← canonical base (the one place base rules live)
 src/node.delta.json     ← node-only overrides
 src/react.delta.json    ← react-only overrides
 src/vue.delta.json      ← vue-only overrides
-scripts/build.mjs       ← deep-merges base + delta → dist/{base,node,react,vue}.json
+src/biome-only.json     ← the add-on for projects without ESLint
+scripts/build.mjs       ← deep-merges base + delta → dist/{base,node,react,vue}.json,
+                          and copies the add-on to dist/biome-only.json
 scripts/check-docs.mjs  ← checks the documentation site against the presets
-scripts/check-presets.mjs  ← checks that Biome loads every built preset
+scripts/check-presets.mjs  ← checks that Biome loads every built preset,
+                          and that the add-on works on each
 scripts/fixtures/preset-probe.ts  ← the file each preset checks; keep it clean
+scripts/fixtures/biome-only/  ← files that break each part of the add-on
 ```
 
 - `npm run build` regenerates `dist/`.

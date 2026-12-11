@@ -84,13 +84,14 @@ after its preset to get those checks from Biome.
 
 - **CHECK-1** `scripts/check-presets.mjs` and `scripts/check-docs.mjs` stop treating `biome-only` as a
   preset, through the `NON_PRESET_EXPORTS` list each already has. Before any stack, the presets check
-  loads the add-on alone. A missing file is one problem, reported as a missing preset file is. A file
+  loads the add-on alone, finding its file through `package.json`'s `./biome-only` export. A missing
+  export is one problem. A missing file is one problem, reported as a missing preset file is. A file
   that does not pass is one problem too, after which `src/biome-only.json` is loaded on its own, as a
   failing preset's sources are, to point at the line to edit. Either way nothing is stacked.
 - **CHECK-2** `scripts/check-presets.mjs` runs Biome on the add-on stacked on each preset the package
-  exports, naming the built files in `dist/` by path, and reports a problem for each stack that:
+  exports, naming by path the built files the exports point at, and reports a problem for each stack that:
   - does not pass on the clean fixture, `scripts/fixtures/preset-probe.ts`, the way a preset must; or
-  - does not report all three parts of ADDON-2 on fixtures written to break each of them.
+  - does not report all three parts of ADDON-2, as errors, on fixtures written to break each of them.
 
   The clean fixture proves a stack draws no configuration notice; the broken ones prove it works. A
   preset that fails its own load is not stacked, so one mistake in `src/base.json` is not reported
@@ -106,6 +107,11 @@ after its preset to get those checks from Biome.
   behind or put in `dist/`, which is published whole.
 - **CHECK-5** The stacks are checked by `npm test` and, with no workflow change, by CI's `floor` job,
   which runs `scripts/check-presets.mjs` on the oldest Biome allowed.
+- **CHECK-6** `scripts/check-presets.test.mjs` gains tests that the check fails when each of the
+  three settings in turn is off in the add-on, when the add-on's export or file is missing, when the
+  add-on holds an unknown rule, and when a preset turns one of the three on.
+- **CHECK-7** `scripts/check-docs.mjs` checks `src/biome-only.json` for a versioned schema URL, as it
+  does `src/base.json`.
 
 ### The docs
 
@@ -113,8 +119,12 @@ after its preset to get those checks from Biome.
   `vue` preset's page. *Session's call:* a page of its own rather than a section of the Presets page.
   It says:
   - who it is for: projects that do not run ESLint. A project with eslint-config leaves it out: both
-    tools would sort the imports, each undoing the other's order, and would report the same
-    unnecessary conditions twice;
+    tools would sort the imports, in orders that differ (eslint-config's React configuration puts
+    React first), and would report the same unnecessary conditions twice (its TypeScript
+    configuration sets `@typescript-eslint/no-unnecessary-condition`). It has no rule for import
+    cycles, so a project that wants that one sets it itself;
+  - that it does not replace eslint-config: naming what a Biome-only project still has no check for,
+    chiefly promises nobody awaits or handles, and the companion's custom rules;
   - how to add it, with an example, and that it goes after the preset. Listed before, import sorting
     stays off with no warning, because the preset turns it off again;
   - what it turns on, and that `biome check` and `biome ci` report all of it and
@@ -123,7 +133,7 @@ after its preset to get those checks from Biome.
   - how to turn one part off, with an example for a rule and one for import sorting, which is not set
     under `linter.rules`, and a link to the existing page `site/guide/overriding-a-rule.md`;
   - that in a monorepo it goes in the root configuration's `extends`, and packages that use
-    `"extends": "//"` get it (probed);
+    `"extends": "//"` get it, also when Biome runs from inside the package (probed);
   - that a Vue project without ESLint has nothing checking its templates, since Biome reads only the
     `<script>` block, nor unused imports and variables and undeclared variables, which the `vue`
     preset turns off because Biome reports them wrongly there; and that `noUnnecessaryConditions`
@@ -163,10 +173,11 @@ after its preset to get those checks from Biome.
   TypeScript's `noUncheckedIndexedAccess`, it reports `map.key ?? 'none'` on a
   `Record<string, string>` as unnecessary (probed). A project can turn the rule off (DOCS-1).
 - **It slows Biome down,** when speed is the reason to use it. Measured on a generated project of
-  3,000 files and 309,000 lines: linting went from about 0.48 s to 0.72 s. Accepted, with no warning
-  in the docs.
-- **A rule added to the add-on later breaks a project's CI.** The same is true of adding a rule to a
-  preset, and it is handled the same way.
+  3,000 files and 309,000 lines, each file importing up to five others, with no dependencies to
+  read, on Biome 2.6.10: linting went from about 0.48 s to 0.72 s. *Session's call:* acceptable, with
+  no warning in the docs.
+- **A rule added to the add-on later breaks a project's CI.** Adding one ships
+  as a minor release, whose release notes name it. *Session's call.*
 
 ## Left to the builder
 

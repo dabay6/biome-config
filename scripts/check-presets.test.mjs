@@ -198,6 +198,27 @@ test('fails when a preset turns a part of the add-on on itself', () => {
   assert.equal(count(result.stderr, /^biome-config: /gm), 1);
 });
 
+test('fails when Biome does not finish checking a preset alone', () => {
+  const copy = copyRepo({ biome: false });
+  const bin = path.join(copy, 'node_modules/@biomejs/biome/bin');
+  const real = path.join(root, 'node_modules/@biomejs/biome/bin/biome');
+
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(
+    path.join(bin, 'biome'),
+    `const { argv } = process;
+if (argv.includes('biome-only') && !argv.includes('--diagnostic-level=error')) process.exit(1);
+require(${JSON.stringify(real)});
+`
+  );
+
+  const result = check(copy);
+
+  assert.equal(result.status, 1);
+  assert.equal(count(result.stderr, /Biome did not finish checking what dist[/\\]\w+\.json alone reports\n/g), 4);
+  assert.equal(count(result.stderr, /^biome-config: /gm), 4);
+});
+
 test('fails when the package does not export the add-on', () => {
   const copy = copyRepo();
 

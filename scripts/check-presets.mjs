@@ -55,6 +55,9 @@ const TIMEOUT_MS = 60_000;
 /** The heading line of a Biome diagnostic, which ends in a run of `━` (NOTICE-1). */
 const DIAGNOSTIC = /━{5,}\s*$/m;
 
+/** The line Biome ends a check with, once it has checked at least one file (CHECK-3). */
+const CHECKED = /^Checked [1-9]\d* files? in /m;
+
 /** What a source's problem line adds after its file name (LOAD-4). */
 const SOURCE_NOTE = ", loaded on its own: a source is only part of a preset, so this may not be the preset's error";
 
@@ -221,6 +224,12 @@ const checkStack = (folder, preset, addOn) => {
 
   const alone = checkWith(folder, [preset], ['biome-only']);
   const already = reportedParts(alone.output);
+
+  if (!CHECKED.test(alone.output)) {
+    const line = `Biome did not finish checking what ${preset} alone reports`;
+
+    problems.push({ line, output: alone.output });
+  }
 
   if (already.length > 0) {
     const line = `${preset} alone reports ${already.join(', ')}, which ${addOn} is there to turn on`;

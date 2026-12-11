@@ -17,7 +17,8 @@ Terms used below:
 - A *stack* is a preset followed by the add-on, as in
   `"extends": ["@dabay6/biome-config/react", "@dabay6/biome-config/biome-only"]`.
 - *Probed* means tried by hand while this spec was written, with Biome 2.5.0 and 2.6.10, the oldest
-  version `package.json` allows and the pinned one. Both gave the same result each time.
+  version `package.json` allows and the pinned one. Both gave the same result
+  unless said otherwise.
 
 ## Intent
 
@@ -36,7 +37,7 @@ after its preset to get those checks from Biome.
 
 **Goals:**
 
-- A project without ESLint gets import sorting, and the two rules of ADDON-2, by adding one line to
+- A project without ESLint gets import sorting, and the three rules of ADDON-2, by adding one line to
   its `biome.json`.
 - The docs tell a reader whether the add-on is for them.
 - The project's own checks fail if the add-on stops working on any preset, or on the oldest or the
@@ -45,8 +46,9 @@ after its preset to get those checks from Biome.
 **Non-goals:**
 
 - Matching everything eslint-config checks, or turning on every stable Biome rule that looks at types
-  or other files. The owner chose the two in ADDON-2. Also stable on both versions, and left out:
-  `useArraySortCompare`, `noUndeclaredDependencies`, `noUnresolvedImports` and `noPrivateImports`,
+  or other files. The owner chose the three in ADDON-2, and left out `noUndeclaredDependencies`, which often needs
+  exceptions in monorepos and test files. Also stable on both versions, and left out:
+  `noUnresolvedImports` and `noPrivateImports`,
   whose settings suit some projects and not others, or repeat what TypeScript reports, and
   `noDeprecatedImports`.
 - Biome's nursery rules, such as `noFloatingPromises`. A nursery rule can change in a Biome patch
@@ -67,14 +69,16 @@ after its preset to get those checks from Biome.
 
 - **ADDON-1** The package exports `./biome-only`, a file in `dist/` (the only folder published), so
   that a project can list `@dabay6/biome-config/biome-only` in `extends`.
-- **ADDON-2** The add-on turns on exactly three things, the two rules at level `error`, and sets
+- **ADDON-2** The add-on turns on exactly four things, the three rules at level `error`, and sets
   nothing else:
   - `assist.actions.source.organizeImports`, Biome's import sorting;
   - `linter.rules.suspicious.noUnnecessaryConditions`, which reports a condition whose type makes it
     always true or always false;
-  - `linter.rules.suspicious.noImportCycles`, which reports files that import each other in a loop.
+  - `linter.rules.suspicious.noImportCycles`, which reports files that import each other in a loop;
+  - `linter.rules.suspicious.useArraySortCompare`, which reports `.sort()` and `.toSorted()` with no
+    compare function, which put 10 before 2.
 
-  Both rules are stable, and in the `suspicious` group, on both versions (probed). *Session's call:*
+  All three rules are stable, and in the `suspicious` group, on both versions (probed). *Session's call:*
   the level `error`, which is what the presets use for nearly every rule.
 - **ADDON-3** The add-on's source is `src/biome-only.json`. `scripts/build.mjs` writes it to `dist/`
   without its `$schema`, as it does for `src/base.json`. Biome does not resolve an `extends` inside
@@ -93,31 +97,31 @@ after its preset to get those checks from Biome.
 - **CHECK-2** `scripts/check-presets.mjs` runs Biome on the add-on stacked on each preset the package
   exports, naming by path the built files the exports point at, and reports a problem for each stack that:
   - does not pass on the clean fixture, `scripts/fixtures/preset-probe.ts`, the way a preset must; or
-  - does not report all three parts of ADDON-2, as errors, on fixtures written to break each of them.
+  - does not report all four parts of ADDON-2, as errors, on fixtures written to break each of them.
 
   The clean fixture proves a stack draws no configuration notice; the broken ones prove it works. A
   preset whose file is missing or that fails its own load is not stacked, so one mistake in `src/base.json` is not reported
   again for every stack. *Session's call.*
-- **CHECK-3** The same check confirms that each preset alone reports none of the three on those
+- **CHECK-3** The same check confirms that each preset alone reports none of the four on those
   fixtures, so that what CHECK-2 sees is the add-on's doing. It also fails when a preset, or a newer
-  Biome's recommended rules, turns one of the three on, so that a person decides whether the add-on
+  Biome's recommended rules, turns one of the four on, so that a person decides whether the add-on
   still needs it. *Session's call.*
 - **CHECK-4** The stack check gives the right verdict in a plain checkout, in a checkout with
   worktrees inside it, as the owner's has in the git-ignored `.worktrees/`, and in the scratch
   copies that `scripts/check-presets.test.mjs` runs the check in, which have no `.git` or
   `.gitignore`. Nothing it creates is left behind or put in `dist/`, which is published whole. Two
   behaviors of Biome make this harder than loading a preset (both probed):
-  - when the configuration is outside the folder Biome runs from, Biome silently skips both rules,
+  - when the configuration is outside the folder Biome runs from, Biome silently skips the rules,
     while still sorting imports;
-  - with either rule on, Biome reads the whole project, and stops with "Found a nested root
+  - with the rules on, Biome reads the whole project, and stops with "Found a nested root
     configuration" at any other `biome.json` with `"root": true`, such as a worktree's. Running
     Biome from a temporary folder holding the configuration and the fixtures avoids it; so does
     `vcs.useIgnoreFile` in the configuration, where there is a `.gitignore`.
 - **CHECK-5** The stacks are checked by `npm test` and, with no workflow change, by CI's `floor` job,
   which runs `scripts/check-presets.mjs` on the oldest Biome allowed.
 - **CHECK-6** `scripts/check-presets.test.mjs` gains tests that the check fails when each of the
-  three settings in turn is off in the add-on, when the add-on's export or file is missing, when the
-  add-on holds an unknown rule, and when a preset turns one of the three on.
+  four settings in turn is off in the add-on, when the add-on's export or file is missing, when the
+  add-on holds an unknown rule, and when a preset turns one of the four on.
 - **CHECK-7** `scripts/check-docs.mjs` checks `src/biome-only.json` for a versioned schema URL, as it
   does `src/base.json`.
 
@@ -159,7 +163,7 @@ after its preset to get those checks from Biome.
 ## Alternatives considered
 
 - **A second set of four presets,** such as `react-biome-only`. It needs no ordering rule, but doubles
-  what the package exports and checks to carry the same three settings.
+  what the package exports and checks to carry the same four settings.
 - **A configuration function,** as eslint-config has, with options to turn parts on. The owner's first
   preference, but Biome reads only `biome.json` and `biome.jsonc`, so it is not possible (probed: a
   `biome.config.js` was ignored).
@@ -173,19 +177,21 @@ after its preset to get those checks from Biome.
 
 ## Risks
 
-- **A project lists the add-on before its preset.** Import sorting stays off silently; the two rules
+- **A project lists the add-on before its preset.** Import sorting stays off silently; the rules
   still work (probed). The package cannot see a project's `extends`, so only the docs guard against
   it (DOCS-1). The owner accepted this.
 - **A project with eslint-config adds it anyway.** Nothing can stop it; the docs say what happens and
   who it is for (DOCS-1).
 - **Biome moves or changes one of the rules.** The check runs on the pinned Biome and the oldest
   allowed one (CHECK-5), and every Biome bump goes through it.
-- **The add-on stops Biome in a project with a nested root configuration,** because the two rules
+- **The add-on stops Biome in a project with a nested root configuration,** because the rules
   make Biome read the whole project, where before only `biome check .` did. The error names the file,
   and the docs say how to avoid it (DOCS-1).
 - **A rule reports something that is fine.** `noUnnecessaryConditions` believes the types: without
   TypeScript's `noUncheckedIndexedAccess`, it reports `map.key ?? 'none'` on a
-  `Record<string, string>` as unnecessary (probed). A project can turn the rule off (DOCS-1).
+  `Record<string, string>` as unnecessary (probed). `useArraySortCompare` reports a sort
+  of plain strings, which is usually fine; the owner accepted that. A project can turn either rule
+  off (DOCS-1).
 - **It slows Biome down,** when speed is the reason to use it. Measured on a generated project of
   3,000 files and 309,000 lines, each file importing up to five others, with no dependencies to
   read, on Biome 2.6.10: linting went from about 0.48 s to 0.72 s. On a real project of 329 files
@@ -196,7 +202,9 @@ after its preset to get those checks from Biome.
 
 ## Left to the builder
 
-- The fixtures' names and layout, within CHECK-2 and CHECK-3. TypeScript files are enough: all three
+- The fixtures' names and layout, within CHECK-2 and CHECK-3. On Biome 2.5.0
+  `useArraySortCompare` reports only an array whose type is written out, such as `number[]`, so its
+  fixture writes it (probed). TypeScript files are enough: all four
   parts also work on `.vue` files (probed). They sit under `scripts/fixtures/`,
   which the repository's own `biome check .` does not include for `.ts` files.
 - Where a stack's configuration lives, within CHECK-4, and whether it is committed or generated.

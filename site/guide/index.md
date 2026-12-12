@@ -4,7 +4,7 @@
 lints the same way from one dependency. Biome owns formatting and the formatter-adjacent lint rules;
 `@dabay6/eslint-config` owns the type-aware rules. Its
 [Using Biome](https://dabay6.github.io/eslint-config/guide/biome) page covers running the two
-together.
+together. If you run Biome alone, see [Biome without ESLint](./biome-only).
 
 ## Install
 

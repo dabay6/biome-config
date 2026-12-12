@@ -9,5 +9,8 @@
 
 All presets pin `lineEnding: lf`.
 
+If your project does not run ESLint, add the `biome-only` add-on after your preset: see
+[Biome without ESLint](./biome-only).
+
 They work with Biome `>=2.5 <2.7`. A new Biome minor is added to that range once the presets have been
 tested with it.

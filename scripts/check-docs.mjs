@@ -15,8 +15,8 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** The Presets page, whose table documents each preset (CHECK-1). */
 const PRESETS_PAGE = 'site/guide/presets.md';
 
-/** `exports` keys, without `./`, that are not presets and so have no row in the table; none today. */
-const NON_PRESET_EXPORTS = [];
+/** `exports` keys, without `./`, that are not presets and so have no row in the table: the add-on. */
+const NON_PRESET_EXPORTS = ['biome-only'];
 
 /** How a versioned Biome schema URL starts (SCHEMA-3). */
 const VERSIONED_SCHEMA = 'https://biomejs.dev/schemas/';
@@ -119,7 +119,7 @@ const readGuidePages = () => {
 const biomeRange = JSON.parse(readText('package.json')).peerDependencies['@biomejs/biome'];
 
 /** The files checked for schema URLs and ranges, each once (SCHEMA-3, DOCS-3). */
-const files = new Set([...RANGE_PAGES, ...readGuidePages(), 'src/base.json', 'biome.json']);
+const files = new Set([...RANGE_PAGES, ...readGuidePages(), 'src/base.json', 'src/biome-only.json', 'biome.json']);
 
 for (const file of files) {
   if (!existsSync(path.join(root, file))) {

@@ -8,6 +8,7 @@ const GUIDE_SIDEBAR: DefaultTheme.SidebarItem[] = [
   { link: '/guide/', text: 'Getting started' },
   { link: '/guide/presets', text: 'Presets' },
   { link: '/guide/vue', text: 'The vue preset' },
+  { link: '/guide/biome-only', text: 'Biome without ESLint' },
   { link: '/guide/overriding-a-rule', text: 'Overriding a rule' },
   { link: '/guide/path-scoped-overrides', text: 'Path-scoped overrides' },
   { link: '/guide/monorepos', text: 'Monorepos' },

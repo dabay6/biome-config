@@ -18,7 +18,7 @@ JSX rules swapped out:
   filtered list) has no reference Biome can see, so it reads as dead code. One Vue project had 24 of
   these, every one genuinely used by its template.
 
-  ESLint still enforces both rules on `.vue` files, through `eslint-plugin-vue`, which *does* parse
+  On a project that also runs ESLint, ESLint still enforces both rules on `.vue` files, through `eslint-plugin-vue`, which *does* parse
   the template and can tell a template-used binding from a dead one. Turning them off here removes
   the false positives without losing the check.
 
@@ -30,5 +30,8 @@ switched off.
 
 `@dabay6/eslint-config`'s `vue` export runs `vue-eslint-parser` and `eslint-plugin-vue`, which do read
 the template. Biome handles formatting and script-block correctness; ESLint handles the template and
-the Vue-specific semantics. Neither is sufficient alone on a Vue codebase. See eslint-config's
+the Vue-specific semantics. Neither covers a Vue codebase alone. See eslint-config's
 [Using Biome](https://dabay6.github.io/eslint-config/guide/biome) page for running the two together.
+
+If you run Biome alone anyway, [Biome without ESLint](./biome-only) says what you can turn on, and what
+nothing then checks.

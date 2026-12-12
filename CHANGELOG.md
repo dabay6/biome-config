@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.4.0](https://github.com/dabay6/biome-config/compare/biome-config-v1.3.0...biome-config-v1.4.0) (2026-12-12)
+
+
+### Features
+
+* add a biome-only add-on for projects without eslint ([a4397b8](https://github.com/dabay6/biome-config/commit/a4397b8cd3a17a85edef48cc5f987571cc4b79d3))
+* add a biome-only add-on for projects without eslint ([bdc4140](https://github.com/dabay6/biome-config/commit/bdc4140fc3dd72877c954e318d99a91996cc8571))
+
+
+### Bug Fixes
+
+* fail when a preset alone goes unchecked ([56942b0](https://github.com/dabay6/biome-config/commit/56942b06f2fdf8aa6df60579b6e26902731c30f1))
+
 ## [1.3.0](https://github.com/dabay6/biome-config/compare/biome-config-v1.2.0...biome-config-v1.3.0) (2026-12-10)
 
 

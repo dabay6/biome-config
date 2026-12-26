@@ -24,7 +24,8 @@ Terms used below:
   British spelling.
 - *The trial* is a throwaway clone of `main` (commit `ac74aeb`) in which this whole change was made on
   2026-12-26. There the check passed with 0 problems on every file it reads (70, and this spec), as did
-  `biome check` and `npm test`.
+  `biome check` and `npm test`. The steps of CI-1 were run there by hand, as for a push and as for a
+  pull request; the edited workflow itself has not run on GitHub.
 
 This spec is itself spell-checked. Where it needs a word that is refused, it gives the file and line
 at `ac74aeb` instead of the word.
@@ -171,8 +172,10 @@ owner as a change to the approved plan.
 
 ### No release
 
-- **REL-1** The work's commits use only the types `build`, `ci`, `docs` and `chore`, so release-please,
-  which reads commit types to decide on a release, opens no release for them.
+- **REL-1** The work's commits, and the title of its pull request, use only the types `build`, `ci`,
+  `docs` and `chore`, so release-please, which reads commit types to decide on a release, opens no
+  release for them. The title counts because GitHub puts it in the merge commit's message, which
+  release-please reads too: `CHANGELOG.md` lists `a4397b8`, a merge commit, as a feature of 1.4.0.
 
 ## Alternatives considered
 
@@ -211,15 +214,15 @@ owner as a change to the approved plan.
   refuses commits until then. CI checks each pull request either way.
 - **Building this work turns the hooks off in checkouts still on `main`.** Running `setup` in this
   work's worktree changes the shared setting to `.githooks`, a folder `main` does not have until the
-  merge. Accepted: until then a commit made in such a checkout is unchecked on the machine, and CI still checks
-  its pull request.
+  merge. Accepted: until then a commit made in such a checkout is unchecked on the machine, and CI
+  still checks its pull request.
 - **The old `feat/docs-site` worktree can turn the hooks off.** Running `npm ci` there points the shared
   setting back at the old hooks. The worktree is left alone: its branch is merged. Running `npm ci` in
   a moved checkout puts the setting right.
 - **A required `ci` holds release pull requests until the owner approves their CI run.** release-please
   opens them with the workflow's own token, and GitHub holds CI on such a pull request until someone
-  with write access approves the run, on the pull request's page. A later update to it may need approving
-  again. It did so on all three looked at (8, 11
+  with write access approves the run, on the pull request's page. A later update to it may need
+  approving again. It did so on all three looked at (8, 11
   and 13), and `ci` passed once the owner approved it. Until now that step could be skipped; it becomes
   a condition for merging.
 - **The branch's own commits are checked.** CI checks every commit in the pull request, including those

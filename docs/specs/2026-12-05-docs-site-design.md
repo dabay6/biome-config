@@ -4,7 +4,7 @@
 
 **Work item:** `2026-12-05-docs-site` in this repository. No issue. Related items:
 `2026-12-05-go-public-npm` (this repository; makes the repository and package public, and puts the
-site live), and `dabay6/eslint-config`'s `2026-11-10-docs-site`, whose site this one is modelled on.
+site live), and `dabay6/eslint-config`'s `2026-11-10-docs-site`, whose site this one is modeled on.
 
 A work item is the tracked unit of work this spec belongs to; its id is the date it was opened and a
 slug. "The owner's call" marks a choice the repository's owner made; "the session's call" marks one

@@ -1,7 +1,5 @@
 # Test the presets against the latest Biome 2.x, and automate version bumps: implementation plan
 
-<!-- cspell:words automerge renovatebot customType -->
-
 **Goal:** Projects are held to the Biome versions this repository has tested, CI tests both ends of that
 range, and Renovate proposes each move to a newer Biome.
 

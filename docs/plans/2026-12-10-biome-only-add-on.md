@@ -1,7 +1,5 @@
 # The Biome-only add-on: implementation plan
 
-<!-- cspell:words worktree worktrees -->
-
 **Goal:** a project that runs Biome without ESLint gets import sorting and three more rules by listing
 `@dabay6/biome-config/biome-only` after its preset.
 

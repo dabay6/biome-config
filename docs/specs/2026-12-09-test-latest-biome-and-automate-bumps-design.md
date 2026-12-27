@@ -1,7 +1,5 @@
 # Test the presets against the latest Biome 2.x, and automate version bumps
 
-<!-- cspell:words ERESOLVE -->
-
 **Status:** draft.
 
 **Work item:** `2026-12-09-test-latest-biome-and-automate-bumps`; no issue.

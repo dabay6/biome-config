@@ -1,7 +1,5 @@
 # A Biome-only add-on, for projects that use this package without eslint-config
 
-<!-- cspell:words worktree worktrees -->
-
 **Status:** draft.
 
 **Work item:** `2026-12-09-biome-only-presets`; no issue.

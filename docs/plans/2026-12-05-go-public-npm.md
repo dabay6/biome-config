@@ -362,7 +362,6 @@ dogfood
 formatter
 kebab
 linter
-matrixed
 mktemp
 monorepo
 npmjs

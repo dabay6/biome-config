@@ -1,5 +1,4 @@
 # Make biome-config public and publish it to npm
-<!-- cspell:words Remel gitleaks npmjs yakshaver -->
 
 **Status:** draft.
 
@@ -126,11 +125,11 @@ opens a release pull request, and when that merges, tags it `biome-config-v<vers
   eslint-config. That rule is the owner's decision in eslint-config, applied here (the session's
   call). This spec doesn't repeat the names. The known cases are one project name, in
   `.cspell/dabay6.txt` lines 3-4 and in `docs/specs/2026-12-05-docs-site-design.md` line 151. The
-  word-list entries are removed. The docs-site spec is a dated spec approved through yakshaver (the
-  tool that tracks this repository's work items), and its work-items rule
+  word-list entries are removed. The docs-site spec is a dated spec approved through the owner's
+  work tracker, and its work-items rule
   (`.claude/rules/yak/work-items.md`) says a dated spec is never rewritten after approval. This requirement sets that
   rule aside for the one sentence: it is reworded to keep its meaning without the name, and nothing
-  else in it changes. (The owner's decision. If yakshaver refuses
+  else in it changes. (The owner's decision. If the owner's work tracker refuses
   the edit, the builder says so and the sentence stays as it is; that fallback is the session's
   call.) Public third-party
   projects (Biome, ESLint, Vue and so on) aren't private.
@@ -219,7 +218,7 @@ step before CI can publish.
   run would be the expected outcome of the launch, easy to mistake for a real problem.
 - **Leave the docs-site spec unchanged under NAME-1.** It keeps the dated-spec rule whole, but
   leaves a private project name in a tracked file of a public repository. Rejected by the owner,
-  unless yakshaver refuses the edit.
+  unless the owner's work tracker refuses the edit.
 - **Launch at the same moment as eslint-config.** Not possible: eslint-config's CI needs
   biome-config on npm first, so biome-config goes first.
 

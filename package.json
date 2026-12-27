@@ -40,7 +40,7 @@
     "lint": "biome check .",
     "lint:fix": "biome check . --write",
     "prepack": "npm run build",
-    "prepare": "husky",
+    "prepare": "dabay6-commit-config hooks",
     "test": "node scripts/build.mjs && node scripts/check-presets.mjs && node scripts/check-docs.mjs && biome check . && node --test scripts/*.test.mjs"
   },
   "peerDependencies": {
@@ -48,11 +48,6 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@commitlint/cli": "21.2.0",
-    "@commitlint/config-conventional": "21.2.0",
-    "@commitlint/types": "21.2.0",
-    "commitlint-plugin-cspell": "0.9.3",
-    "cspell": "10.0.1",
-    "husky": "9.1.7"
+    "@dabay6/commit-config": "2.0.0"
   }
 }

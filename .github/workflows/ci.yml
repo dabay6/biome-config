@@ -79,27 +79,18 @@ jobs:
       - run: npm run build
       - run: node scripts/check-presets.mjs
 
-  commitlint:
+  commit-config:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: 22.x
-          cache: npm
-      - run: npm ci
-      # On PRs, lint the whole PR commit range. On push (e.g. to main) there is
-      # no PR range — succeed without linting so the aggregate `ci` gate (which
-      # treats a skipped job as failure) stays green.
-      - name: commitlint
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            npx commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
-          else
-            echo "Not a pull_request event; skipping commit-range lint."
-          fi
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install dabay6-commit-config check
 
   # The documentation site is a package of its own (site/package.json). Its
   # build fails on a link to a page that doesn't exist, and on a brand image
@@ -119,9 +110,9 @@ jobs:
         working-directory: site
 
   # Single stable check name to require in branch protection: passes only when
-  # every matrixed check above succeeded.
+  # every check above succeeded.
   ci:
-    needs: [build, lint, test, floor, commitlint, site]
+    needs: [build, lint, test, floor, commit-config, site]
     if: always()
     runs-on: ubuntu-latest
     steps:

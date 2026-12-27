@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/@dabay6/commit-config/settings.schema.json",
+  // Add a word only when it is a real word the check does not know, or a name from the code that makes sense where it
+  // is used. Fix anything else in the text.
+  "words": [
+    "biomejs",
+    "currentcolor",
+    "ERESOLVE",
+    "Filenaming",
+    "linecap",
+    "linejoin",
+    "npmjs",
+    "Remel",
+    "vitepress"
+  ],
+  "exceptions": [
+    { "files": ["docs/brand/illustrations/social-preview.svg"], "words": ["Neue", "Segoe"] },
+    { "files": ["docs/plans/**"], "words": ["dogfood", "mktemp", "Neue", "Segoe", "webawesome"] }
+  ]
+}

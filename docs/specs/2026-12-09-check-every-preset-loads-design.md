@@ -1,7 +1,5 @@
 # Check that every preset loads in Biome, not only base
 
-<!-- cspell:words Filenaming -->
-
 **Status:** draft.
 
 **Work item:** `2026-12-09-check-every-preset-loads`; no issue.
@@ -162,7 +160,7 @@ source file to fix.
   processed; if a preset ever ignores it, the failure says so. The check never passes
   `--no-errors-on-unmatched`, which would hide it.
 - **A source load fails for a reason unrelated to the preset's error,** since a delta is only part of
-  a configuration. Source output is shown only when its preset failed, labelled as loaded on its own,
+  a configuration. Source output is shown only when its preset failed, labeled as loaded on its own,
   and never decides the verdict (LOAD-4).
 - **`dist/` is stale or missing** when the script runs outside `npm test`. `npm test` builds first
   (RUN-1); a missing preset file is reported (LOAD-5).

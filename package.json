@@ -47,7 +47,7 @@
     "@biomejs/biome": ">=2.5 <2.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.12",
     "@dabay6/commit-config": "2.0.0"
   }
 }
